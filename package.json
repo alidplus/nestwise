@@ -4,19 +4,26 @@
   "description": "The backend architecture vocabulary for your coding agent. Keep NestJS projects coherent and maintainable across months of AI-assisted development.",
   "type": "module",
   "bin": {
-    "nestwise": "./cli/bin/nestwise.js"
+    "nestwise": "./checker/dist/cli.js"
   },
+  "files": [
+    "checker/dist",
+    "skill",
+    "templates",
+    "brand.json",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && tsc -p checker/tsconfig.json",
-    "build:checker": "tsc -p checker/tsconfig.json",
-    "build:site": "node scripts/build-site.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/prepare-bin.mjs",
+    "build:checker": "tsc -p checker/tsconfig.json && node scripts/prepare-bin.mjs",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "tsc --noEmit",
+    "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "checker": "node checker/dist/index.js",
-    "install-skill": "node cli/install.js"
+    "checker": "node checker/dist/cli.js"
   },
   "keywords": [
     "nestjs",
@@ -27,7 +34,12 @@
     "ddd",
     "backend"
   ],
-  "author": "",
+  "author": "alidplus",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alidplus/nestwise.git"
+  },
+  "homepage": "https://alidplus.github.io/nestwise/",
   "license": "MIT",
   "dependencies": {
     "commander": "^12.0.0",

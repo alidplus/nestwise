@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context files · Nestwise</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a><nav aria-label="Primary"><a href="commands.html">Commands</a><a href="checker.html">Checker</a></nav></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html" aria-current="page">Context files</a><a href="checker.html">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Context files</h1>
+      <p>These files are the memory. Prose explains the business. <code>nestwise.config.json</code> is what the checker enforces. If they disagree, fix the prose or the config in the same change. <code>npx nestwise init --templates</code> drops the blanks. <code>npx nestwise context</code> lists which headings exist.</p>
+      <p>A <code>nestwise</code> fence in <code>ARCHITECTURE.md</code> is a fallback when no config file is present. Search order is below.</p>
+
+      <h2 id="business">BUSINESS.md</h2>
+      <table>
+        <thead><tr><th>Section</th><th>What belongs there</th></tr></thead>
+        <tbody>
+          <tr><td>Product Purpose</td><td>One paragraph: the problem, who has it, why they pay. No roadmap.</td></tr>
+          <tr><td>Business Model</td><td>How money is made. Pricing unit (seat, tenant, usage, take rate). Who the buyer is when that person is not the user.</td></tr>
+          <tr><td>Tenancy</td><td>Single-tenant or multi-tenant. What is isolated. How a tenant is identified on a request.</td></tr>
+          <tr><td>Users</td><td>One bullet per role and the job they finish.</td></tr>
+          <tr><td>Growth Stage</td><td>Exactly one of <code>MVP</code>, <code>Growth</code>, <code>Scale</code>, plus evidence. Not the hoped-for stage.</td></tr>
+          <tr><td>Value Streams</td><td>Numbered flows: name, start, outcome.</td></tr>
+          <tr><td>Constraints</td><td>Facts that remove options: compliance, residency, team size, vendors.</td></tr>
+          <tr><td>Non-Goals</td><td>What agents must not build.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="domain">DOMAIN.md</h2>
+      <table>
+        <thead><tr><th>Section</th><th>Fields</th></tr></thead>
+        <tbody>
+          <tr><td>Bounded Contexts</td><td>Per context: Responsibility, Aggregates, Publishes, Depends on.</td></tr>
+          <tr><td>Context Map</td><td>A real relationship: customer/supplier, conformist, anti-corruption layer, or a small shared kernel.</td></tr>
+          <tr><td>Ubiquitous Language</td><td>Table: Term, Meaning, Not the same as.</td></tr>
+          <tr><td>Aggregates and Invariants</td><td>Per aggregate: Invariants (true at commit), Events.</td></tr>
+          <tr><td>Domain Events</td><td>Table: Event, Published by, When, Consumed by. Empty is allowed. Do not invent events to fill the table.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="architecture">ARCHITECTURE.md</h2>
+      <table>
+        <thead><tr><th>Section</th><th>What belongs there</th></tr></thead>
+        <tbody>
+          <tr><td>Overview</td><td>Modular monolith unless an ADR says otherwise. NestJS version, one deployable or not, and the stage this shape is for.</td></tr>
+          <tr><td>Module Map</td><td>The folder tree. <code>config/</code> holds <code>@Global()</code>. <code>shared/</code> is domain-free.</td></tr>
+          <tr><td>Dependency Rules</td><td>Presentation → application → domain. Infrastructure implements ports. Cross-context imports only through <code>mayImport</code>, and only the application service. No <code>forwardRef</code>.</td></tr>
+          <tr><td>Persistence</td><td>Tool and why, repository per aggregate, where transactions live, where migrations live.</td></tr>
+          <tr><td>Validation and DTOs</td><td>The global <code>ValidationPipe</code> options. Entities do not cross the controller.</td></tr>
+          <tr><td>Error Handling</td><td>Domain error to HTTP status. What is logged. What is never returned.</td></tr>
+          <tr><td>Authentication and Authorization</td><td>How the actor is established. Prefer one <code>APP_GUARD</code> plus <code>@Public()</code>. Tenant and permission checks. Client-supplied tenant ids are not trusted.</td></tr>
+          <tr><td>Config</td><td><code>ConfigModule</code> with a schema. <code>process.env</code> only in <code>src/config</code>.</td></tr>
+          <tr><td>Testing</td><td>Unit for invariants, integration for repositories, e2e for the critical stream only, plus the command.</td></tr>
+          <tr><td>Cross-Cutting</td><td>Logging, health, cache, queues. Write “none yet” rather than adding one for symmetry.</td></tr>
+          <tr><td>Decisions</td><td>Pointer at <code>docs/decisions/</code>.</td></tr>
+          <tr><td>Drift</td><td>Known violations with file paths. Empty when the code matches the document.</td></tr>
+          <tr><td>Checker</td><td>A <code>nestwise</code> fenced JSON block. Same shape as the config file.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="adrs">docs/decisions/</h2>
+      <p>File name <code>NNNN-title.md</code>. The blank is <code>templates/docs/decisions/0000-template.md</code>.</p>
+      <table>
+        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Status</td><td><code>proposed</code> or <code>accepted</code>.</td></tr>
+          <tr><td>Date</td><td>ISO date.</td></tr>
+          <tr><td>Stage</td><td><code>MVP</code>, <code>Growth</code>, or <code>Scale</code>.</td></tr>
+          <tr><td>Context</td><td>The force that requires a decision now.</td></tr>
+          <tr><td>Decision</td><td>The choice and where it applies.</td></tr>
+          <tr><td>Consequences</td><td>Easier, Harder, Not doing.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="config">nestwise.config.json</h2>
+      <p>The checker loads the first of: <code>--config</code>, <code>nestwise.config.json</code>, <code>.nestwise/config.json</code>, a <code>```nestwise</code> fence in <code>ARCHITECTURE.md</code>, then <code>package.json</code> <code>"nestwise"</code>.</p>
+      <pre><code>{
+  "shared": ["src/shared", "src/config"],
+  "globalAuthGuard": false,
+  "contexts": {
+    "billing": { "path": "src/billing", "mayImport": ["tenancy"] }
+  },
+  "disabledRules": [],
+  "ignores": [
+    { "rule": "console-log", "file": "src/main.ts", "reason": "bootstrap banner" }
+  ]
+}</code></pre>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>shared</code></td><td>string[]</td><td>Path prefixes every context may import. Domain-free kernel and config.</td></tr>
+          <tr><td><code>contexts</code></td><td>map</td><td>Name to <code>{ path, mayImport? }</code>. <code>path</code> is a prefix relative to the project root. <code>mayImport</code> lists other context names, besides itself.</td></tr>
+          <tr><td><code>globalAuthGuard</code></td><td>boolean</td><td>When true, <code>missing-auth-guard</code> is skipped because <code>APP_GUARD</code> covers routes. <code>@Public()</code> still opts out at runtime.</td></tr>
+          <tr><td><code>disabledRules</code></td><td>string[]</td><td>Rule ids turned off for the whole project. Pair each one with an ADR.</td></tr>
+          <tr><td><code>ignores</code></td><td>array</td><td><code>rule</code> (or <code>"*"</code>), optional <code>file</code> suffix, optional <code>reason</code>. A missing <code>file</code> ignores that rule everywhere.</td></tr>
+        </tbody>
+      </table>
+      <p>Waivers, exit codes, and per-rule examples are on the <a href="checker.html">checker page</a>.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -40,4 +40,9 @@ export interface CheckerConfig {
   };
   /** Path prefixes that every context may import (shared kernel, config). */
   shared?: string[];
+  /**
+   * The app registers a global `APP_GUARD`. Per-route `@UseGuards` is then
+   * optional; public routes opt out with `@Public()`.
+   */
+  globalAuthGuard?: boolean;
 }

@@ -1,6 +1,7 @@
 import { SyntaxKind } from 'ts-morph';
 import type { SourceFile, Project } from 'ts-morph';
 import type { Rule, Finding } from '../types.js';
+import { writeOperationCount } from './nest-ast.js';
 
 export const missingTransactionRule: Rule = {
   id: 'missing-transaction',
@@ -17,14 +18,7 @@ export const missingTransactionRule: Rule = {
       if (!body) continue;
 
       const bodyText = body.getText();
-      
-      // Count persistence operations
-      const saveCount = (bodyText.match(/\.save\(/g) || []).length;
-      const updateCount = (bodyText.match(/\.update\(/g) || []).length;
-      const deleteCount = (bodyText.match(/\.delete\(/g) || []).length;
-      const insertCount = (bodyText.match(/\.insert\(/g) || []).length;
-      
-      const totalWrites = saveCount + updateCount + deleteCount + insertCount;
+      const totalWrites = writeOperationCount(bodyText);
       
       if (totalWrites >= 2) {
         // Check if method uses transaction

@@ -1,13 +1,14 @@
 import { SyntaxKind } from 'ts-morph';
 import type { SourceFile, Project } from 'ts-morph';
-import type { Rule, Finding } from '../types.js';
+import type { CheckerConfig, Rule, Finding } from '../types.js';
 
 export const missingAuthGuardRule: Rule = {
   id: 'missing-auth-guard',
   name: 'Missing Auth Guard',
   description: 'Controller or route should have authentication guard',
   severity: 'P2',
-  check: (sourceFile: SourceFile, _project: Project): Finding[] => {
+  check: (sourceFile: SourceFile, _project: Project, config: CheckerConfig): Finding[] => {
+    if (config.globalAuthGuard) return [];
     const findings: Finding[] = [];
     
     if (!sourceFile.getFilePath().includes('.controller.ts')) {

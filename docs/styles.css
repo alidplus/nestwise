@@ -1,0 +1,352 @@
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("fonts/familjen-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("fonts/familjen-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Hat Mono";
+  src: url("fonts/redhat-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #14241c;
+  --ink-soft: #2c463c;
+  --paper: #e7eee9;
+  --sheet: #f4f8f5;
+  --line: #c5d4cb;
+  --verde: #0c5c4e;
+  --verde-deep: #08382f;
+  --verde-text: #e5f6ef;
+  --slop: #8e1d16;
+  --slop-wash: #f8e4e1;
+  --focus: #14241c;
+  --code: #10211c;
+  --code-text: #e7f3ec;
+  --mark: #dff26a;
+  --shadow: 0 18px 40px -18px rgba(8, 40, 32, 0.45);
+  --measure: 68ch;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+::selection { background: var(--mark); color: var(--ink); }
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--verde); border-radius: 99px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+
+a { color: var(--verde); text-underline-offset: 0.18em; }
+a:hover { color: var(--verde-deep); }
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--mark);
+  color: var(--ink);
+  padding: 0.5rem 0.8rem;
+  z-index: 5;
+}
+.skip:focus { top: 0.5rem; }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1rem 1.5rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.word {
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.top nav, .sidenav { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.top a, .sidenav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.top a:hover, .sidenav a:hover, .top a[aria-current="page"], .sidenav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  min-height: calc(100vh - 4.2rem);
+}
+.hero > *,
+.doc > *,
+.pair > *,
+.files > div,
+.stage,
+.sheet {
+  min-width: 0;
+}
+.hero-copy {
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 4vw, 3.5rem) 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 40rem;
+}
+h1, h2, h3, h4 {
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.7rem, 6vw, 4.6rem); margin: 0 0 1rem; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: 2.2rem 0 0.7rem; }
+h3 { font-size: 1.25rem; margin: 1.4rem 0 0.4rem; }
+.lede { font-size: 1.2rem; max-width: var(--measure); margin: 0 0 1.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: center; }
+.button, button.button {
+  display: inline-block;
+  background: var(--verde-deep);
+  color: var(--verde-text);
+  text-decoration: none;
+  border: 0;
+  font: inherit;
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  padding: 0.75rem 1.1rem;
+  cursor: pointer;
+}
+.button:hover { background: var(--ink); color: var(--paper); }
+.button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.button.quiet:hover { background: var(--ink); color: var(--paper); }
+
+.stage {
+  background: var(--verde-deep);
+  color: var(--verde-text);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+.stage a { color: var(--mark); }
+.sheet {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  margin: 0;
+}
+.sheet figcaption {
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  padding: 0.7rem 0.9rem 0;
+}
+.sheet.slop figcaption { color: var(--slop); background: var(--slop-wash); }
+.sheet.clean figcaption { color: var(--verde-deep); }
+.sheet pre {
+  margin: 0;
+  padding: 0.8rem 0.9rem 1rem;
+  overflow: auto;
+  font-family: "Red Hat Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.sheet.slop { transform: rotate(-0.4deg); }
+.command {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  background: #062821;
+  color: var(--code-text);
+  padding: 0.7rem 0.8rem;
+  font-family: "Red Hat Mono", ui-monospace, monospace;
+  font-size: 0.92rem;
+}
+.command button, button.copy {
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  background: var(--mark);
+  color: var(--ink);
+  border: 0;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+}
+button.copy:hover, .command button:hover { filter: brightness(0.95); }
+
+.band, .block { padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem); }
+.band { border-top: 1px solid var(--line); }
+.band h2 { margin-top: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+}
+th, td {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  background: #dfeae4;
+}
+td code, p code, li code, h2 code, h3 code {
+  font-family: "Red Hat Mono", ui-monospace, monospace;
+  font-size: 0.86em;
+  background: #dfeae4;
+  padding: 0.05em 0.3em;
+}
+pre {
+  background: var(--code);
+  color: var(--code-text);
+  padding: 1rem 1.1rem;
+  overflow: auto;
+  font-family: "Red Hat Mono", ui-monospace, monospace;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  box-shadow: var(--shadow);
+}
+pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.pair h3 { margin-top: 0; }
+.flagged h3 { color: var(--slop); }
+.clean h3 { color: var(--verde); }
+
+.files { display: grid; gap: 0; margin: 0; }
+.files div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.files dt { font-family: "Familjen Grotesk", sans-serif; font-weight: 700; }
+.files dd { margin: 0; max-width: var(--measure); }
+
+.foot {
+  padding: 2rem 1.5rem 3rem;
+  background: var(--verde-deep);
+  color: var(--verde-text);
+}
+.foot a { color: var(--mark); }
+.foot ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.credit { font-size: 0.85rem; opacity: 0.85; }
+
+.doc {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: calc(100vh - 4.2rem);
+}
+.sidenav {
+  padding: 1.2rem 1rem 2rem;
+  border-right: 1px solid var(--line);
+  align-content: start;
+  position: sticky;
+  top: 3.6rem;
+  height: calc(100vh - 3.6rem);
+  overflow: auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+}
+.doc main {
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem;
+  max-width: 58rem;
+  min-width: 0;
+  overflow-x: auto;
+}
+.doc main > p, .doc main li { max-width: var(--measure); }
+.sev {
+  display: inline-block;
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  background: var(--verde-deep);
+  color: var(--verde-text);
+}
+.sev.p0 { background: var(--slop); }
+.sev.p1 { background: #8a4b12; }
+.sev.p2 { background: var(--verde); }
+.sev.p3 { background: #3d5348; }
+.rule { padding-top: 0.5rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.rule header { display: flex; gap: 0.8rem; align-items: baseline; }
+.rule header h2 { margin: 0.6rem 0; }
+.toc { columns: 2; padding-left: 1.1rem; }
+.note {
+  background: #dfeae4;
+  padding: 0.8rem 1rem;
+  max-width: var(--measure);
+}
+
+@media (max-width: 860px) {
+  .hero, .doc, .pair, .files div { grid-template-columns: 1fr; }
+  .sidenav {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet.slop { transform: none; }
+  .toc { columns: 1; }
+  h1 { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sheet.slop { transform: none; }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commands · Nestwise</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="word" href="index.html">Nestwise</a>
+    <nav aria-label="Primary"><a href="install.html">Install</a><a href="checker.html">Checker</a><a href="https://github.com/alidplus/nestwise">GitHub</a></nav>
+  </header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a>
+      <a href="install.html">Install</a>
+      <a href="commands.html" aria-current="page">Commands</a>
+      <a href="context.html">Context files</a>
+      <a href="checker.html">Checker</a>
+      <a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a>
+      <a href="example.html">Example</a>
+      <a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Commands</h1>
+      <p>Two surfaces share the names. Slash commands are instructions for the agent and live in <code>skill/nestwise/reference/</code>. The <code>nestwise</code> binary runs the parts that must be deterministic. With no slash argument, the agent shows the menu in <code>reference/routing.md</code> and stops.</p>
+
+      <h2>CLI</h2>
+
+      <h3 id="check">check</h3>
+      <p>Statically check a NestJS tree. Prints findings and sets exit code 2 when any exist. Does not rewrite code.</p>
+      <p>Inputs: optional path (default <code>.</code>), <code>--json</code>, <code>--github</code>, <code>--config &lt;file&gt;</code>, <code>--list-rules</code>.</p>
+      <p>Output: grouped text, a JSON object <code>{ findings, count }</code>, or GitHub annotations (<code>::error</code> for P0/P1, <code>::warning</code> for P2/P3). <code>--list-rules</code> prints <code>severity</code>, <code>id</code>, and <code>description</code> and does not scan.</p>
+      <pre><code>npx nestwise check
+npx nestwise check examples/atelier --github
+npx nestwise check --list-rules
+npx nestwise check . --json --config nestwise.config.json</code></pre>
+
+      <h3 id="install-cmd">install</h3>
+      <p>Copy the skill into one or more tools and, by default, write hook manifests.</p>
+      <p>Inputs: <code>--providers &lt;comma-separated ids&gt;</code>, <code>--scope project|global</code> (default project), <code>--no-hooks</code>.</p>
+      <p>Output: one <code>installed</code> line per file, <code>hook</code> lines, a note when no tool directory was detected, then a reminder to reload and run <code>/nestwise init</code>.</p>
+      <pre><code>npx nestwise install --providers cursor</code></pre>
+
+      <h3 id="update">update</h3>
+      <p>Re-copy the skill into tools that already have a marker directory in this project. Does not refresh hooks. If nothing is detected, updates Cursor and Claude Code.</p>
+      <pre><code>npx nestwise update</code></pre>
+
+      <h3 id="context">context</h3>
+      <p>Print which context files exist and their <code>##</code> headings. The agent reads this at the start of a session. There is no <code>--target</code> flag.</p>
+      <p>Output: a short report. Missing files end with “Do not invent the business.”</p>
+      <pre><code>npx nestwise context</code></pre>
+
+      <h3 id="init-cli">init</h3>
+      <p>Without flags, prints that the interview happens inside the agent. With <code>--templates</code>, copies blank <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, <code>ARCHITECTURE.md</code>, <code>nestwise.config.json</code>, and <code>docs/decisions/0000-template.md</code>. Existing files are kept.</p>
+      <pre><code>npx nestwise init --templates</code></pre>
+
+      <h3 id="hook">hook</h3>
+      <p>Hook entrypoint. Reads a tool payload on stdin, finds <code>.ts</code> paths, runs the checker, and prints findings. Used by <code>skill/nestwise/scripts/hook.mjs</code>, which always exits 0.</p>
+      <pre><code>echo '{"tool_input":{"path":"src/users/users.controller.ts"}}' | npx nestwise hook</code></pre>
+
+      <h3 id="hooks-cli">hooks on, off, status</h3>
+      <p><code>on</code> installs the skill (if needed) and writes hook manifests for detected tools, or Cursor and Claude Code when none are detected. <code>off</code> removes Nestwise entries and leaves other hooks. <code>status</code> prints <code>skill=yes|no</code> and <code>hook=yes|no</code> per tool.</p>
+      <pre><code>npx nestwise hooks on
+npx nestwise hooks status
+npx nestwise hooks off</code></pre>
+
+      <h2>Agent commands</h2>
+      <p>Invoke them as <code>/nestwise &lt;command&gt;</code> after the skill is installed. Each reference says when to load <code>quality-floor.md</code>.</p>
+
+      <h3>init</h3>
+      <p>Interview for the business model, tenancy, stage, persistence, and non-goals. Writes <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, and <code>ARCHITECTURE.md</code>. Default persistence is PostgreSQL with TypeORM unless an ADR says otherwise. Does not invent a business the user did not state.</p>
+      <pre><code>/nestwise init</code></pre>
+
+      <h3>shape</h3>
+      <p>Input: a business idea or a fuzzy feature. Output: capabilities, bounded contexts, a module plan (not CQRS folders), how contexts talk (in-process call by default), a phased roadmap whose first phase still validates input, and the ADRs that are actually needed. Asks before coding.</p>
+      <pre><code>/nestwise shape
+Multi-tenant invoicing for accounting firms.</code></pre>
+
+      <h3>plan</h3>
+      <p>Input: a feature that already has a context. Output: files to add or change, which <code>mayImport</code> edges are used, and what must not be introduced. Respects ADRs.</p>
+      <pre><code>/nestwise plan
+Add a credit note to an invoice in billing.</code></pre>
+
+      <h3>scaffold</h3>
+      <p>Input: an entity or use case named by <code>plan</code>. Output: module, domain type, application service, request DTO with validators, response DTO, repository, controller, and a unit test that fails when the invariant is removed. Then run <code>npx nestwise check</code> and fix P0 and P1.</p>
+      <pre><code>/nestwise scaffold credit note in billing</code></pre>
+
+      <h3>critique</h3>
+      <p>Score the architecture against the business: stage fit, context boundaries, and whether CQRS or microservices showed up without an ADR. This is not the lint pass.</p>
+      <pre><code>/nestwise critique billing</code></pre>
+
+      <h3>audit</h3>
+      <p>P0–P3 technical review: security, validation, transactions, tenancy, errors, tests. Superset of <code>check</code>. Includes things the AST cannot see, such as authorization that forgot the tenant predicate.</p>
+      <pre><code>/nestwise audit src/billing</code></pre>
+
+      <h3>harden</h3>
+      <p>Add the missing guards, DTO decorators, transactions, idempotency, and error mapping on a target that already has a shape. Does not redesign the contexts.</p>
+      <pre><code>/nestwise harden src/billing</code></pre>
+
+      <h3>extract</h3>
+      <p>Read an existing NestJS repo and write the three context files from the code, including drift. Use this instead of <code>init</code> when the app already exists.</p>
+      <pre><code>/nestwise extract</code></pre>
+
+      <h3>document</h3>
+      <p>Refresh <code>ARCHITECTURE.md</code> from the current modules. Does not invent a business model.</p>
+      <pre><code>/nestwise document</code></pre>
+
+      <h3>evolve</h3>
+      <p>Input: a business change. Output: edits to the context files and a migration plan. Prefer a new module or column. A new service or CQRS goes through <code>decide</code>.</p>
+      <pre><code>/nestwise evolve
+Firms can now have two brands under one subscription.</code></pre>
+
+      <h3>decide</h3>
+      <p>Write an ADR from <code>templates/docs/decisions/0000-template.md</code>. Default to the simpler tool. TypeORM over Prisma when either would do.</p>
+      <pre><code>/nestwise decide session tokens instead of a session table</code></pre>
+
+      <h3>check and hooks</h3>
+      <p>The agent should run the CLI, not imitate it. <code>/nestwise hooks on</code> follows <a href="hooks.html">Hooks</a>.</p>
+    </main>
+  </div>
+</body>
+</html>

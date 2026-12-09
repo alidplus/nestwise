@@ -20,7 +20,6 @@ export const hardcodedSecretRule: Rule = {
     const secretPatterns = [
       { pattern: /^sk_live_[a-zA-Z0-9]{24,}/, name: 'Stripe API key' },
       { pattern: /^pk_live_[a-zA-Z0-9]{24,}/, name: 'Stripe publishable key' },
-      { pattern: /^[A-Za-z0-9+/]{40,}={0,2}$/, name: 'Base64 secret (possible API key)' },
       { pattern: /^ghp_[a-zA-Z0-9]{36}/, name: 'GitHub token' },
       { pattern: /^xox[baprs]-[a-zA-Z0-9-]+/, name: 'Slack token' },
       { pattern: /AIza[0-9A-Za-z\\-_]{35}/, name: 'Google API key' },

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hooks · Nestwise</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html">Checker</a><a href="hooks.html" aria-current="page">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Hooks</h1>
+      <p>A hook runs the same rules as <code>nestwise check</code> after an edit and prints findings back to the agent. It always exits 0. CI uses exit code 2. Those are different on purpose: a hook must not block the edit, and a pull request must not merge findings.</p>
+      <pre><code>npx nestwise hooks on
+npx nestwise hooks status
+npx nestwise hooks off</code></pre>
+      <p><code>on</code> copies the skill if needed and writes a manifest. <code>status</code> prints, per tool, whether the skill folder and the hook entry exist. <code>off</code> removes entries whose command points at <code>skills/nestwise/scripts/hook.mjs</code> and leaves every other hook in the file.</p>
+      <h2>What gets written</h2>
+      <table>
+        <thead><tr><th>Tool</th><th>File</th><th>Events</th></tr></thead>
+        <tbody>
+          <tr><td>Cursor, Copilot</td><td><code>.cursor/hooks.json</code> or <code>.github/hooks/nestwise.json</code></td><td><code>postToolUse</code> for Write, StrReplace, Edit</td></tr>
+          <tr><td>Claude, Codex, Gemini, Grok</td><td>The tool's settings or hooks file</td><td><code>PostToolUse</code> and <code>Stop</code></td></tr>
+          <tr><td>OpenCode</td><td><code>.opencode/commands/nestwise.md</code></td><td>Command file only</td></tr>
+        </tbody>
+      </table>
+      <p>The launcher is <code>skill/nestwise/scripts/hook.mjs</code>. It runs <code>checker/dist/cli.js hook</code> when this repo is built, otherwise <code>npx nestwise hook</code>. Stdin is the tool payload. Paths ending in <code>.ts</code> are checked. Specs are skipped. No TypeScript paths means no output.</p>
+      <h2>Sample status</h2>
+      <pre><code>claude   skill=yes  hook=yes
+cursor   skill=yes  hook=yes
+codex    skill=no   hook=no</code></pre>
+      <p>Codex may ask you to approve the project hook. Grok Build runs it after hooks are trusted. Cursor needs hooks enabled in settings.</p>
+      <p>The hook is not a substitute for CI. See <a href="ci.html">CI</a>.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ · Nestwise</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html" aria-current="page">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>FAQ</h1>
+      <h2>npx nestwise cannot be found</h2>
+      <p>The package may not be on the public registry yet. Clone the repo, run <code>npm install</code> and <code>npm run build</code>, then <code>node checker/dist/cli.js</code>. Or <code>npm pack</code> and <code>npx --package ./nestwise-0.1.0.tgz nestwise check</code>.</p>
+      <h2>The hook did not stop the edit</h2>
+      <p>That is the contract. Findings are printed. The process exits 0 so a checker bug cannot block the tool. Fix P0 and P1 before you treat the edit as done. CI uses exit code 2.</p>
+      <h2>A service method named update was flagged</h2>
+      <p>It should not be. <code>fat-controller</code> flags <code>.save</code>, <code>.remove</code>, <code>createQueryBuilder</code>, and calls whose receiver looks like a repository or an entity manager. If a current build still flags <code>this.users.update</code>, you are on an older checker.</p>
+      <h2>Every route wants a guard, and I use APP_GUARD</h2>
+      <p>Set <code>"globalAuthGuard": true</code>. Mark routes that must stay open with <code>@Public()</code> so the runtime guard lets them through. The checker does not read <code>APP_GUARD</code> itself. The flag is the contract.</p>
+      <h2>Check is clean and the design is still wrong</h2>
+      <p>Run <code>/nestwise critique</code> for business fit and <code>/nestwise audit</code> for the technical pass. The checker does not score bounded contexts.</p>
+      <h2>GitHub secret scanning blocked a test</h2>
+      <p>Do not commit a contiguous live-key shaped string, even a fake one. Build the fixture in the test with concatenation so the checker still sees the value at runtime and the file does not contain the token.</p>
+      <h2>I edited .cursor/skills/nestwise and it vanished</h2>
+      <p>That folder is install output. Edit <code>skill/nestwise/</code> and run <code>npx nestwise update</code>.</p>
+      <h2>The docs site 404s</h2>
+      <p>GitHub Pages serves <code>/docs</code> from the <code>main</code> branch at <a href="https://alidplus.github.io/nestwise/">alidplus.github.io/nestwise</a>. A pull request does not update the site until it is merged. <code>docs/.nojekyll</code> is required so Pages does not pass the folder through Jekyll.</p>
+      <h2>Which NestJS version?</h2>
+      <p>The skill and the Atelier example target NestJS 11 with TypeORM 0.3. Newer majors are an ADR for that codebase, not a silent upgrade inside a scaffold.</p>
+      <h2>License</h2>
+      <p>MIT. See the <code>LICENSE</code> file in the repository.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -58,28 +58,20 @@ For each context, design the module structure:
 src/billing/
 ├── billing.module.ts
 ├── domain/
-│   ├── subscription.entity.ts
-│   ├── invoice.entity.ts
-│   ├── billing.service.ts (domain logic)
-│   └── events/
-│       └── subscription-activated.event.ts
+│   └── subscription.ts          # invariants, no ORM decorators
 ├── application/
-│   ├── commands/
-│   │   └── create-subscription.dto.ts
-│   ├── queries/
-│   │   └── get-invoices.dto.ts
-│   └── billing-application.service.ts (use cases)
+│   ├── open-subscription.service.ts
+│   └── dto/
+│       ├── open-subscription.dto.ts
+│       └── subscription.response.dto.ts
 ├── infrastructure/
-│   ├── billing.repository.ts
-│   ├── payment-gateway.adapter.ts
-│   └── typeorm/
-│       └── subscription.entity.ts (ORM entity)
+│   ├── subscription.orm-entity.ts
+│   └── subscription.repository.ts
 └── presentation/
-    ├── billing.controller.ts
-    └── dto/
-        ├── create-subscription.dto.ts
-        └── invoice.response.dto.ts
+    └── billing.controller.ts
 ```
+
+Do not add `commands/` and `queries/` folders. That is CQRS, and it is not the default. One application service per use case is enough until reads and writes have diverged and an ADR says so.
 
 **Decision criteria:**
 - **Modular monolith:** Shared DB, in-process calls, deploy together
@@ -89,33 +81,24 @@ Default to modular monolith. Microservices need a business justification, not a 
 
 ### 5. Define Integration Points
 
-How will this integrate with existing contexts?
+Default to an in-process call of the other context's application service, and list that context in `mayImport`. Do it only when this use case cannot commit without the answer.
 
-**Options:**
-1. **Domain Events:** Publish/subscribe for loose coupling (preferred)
-2. **Shared Interfaces:** Injected application services for tight coupling
-3. **HTTP/gRPC:** Only if separate processes
+Use a domain event when the other context should react and this use case must still commit if that reaction fails. Do not add `@nestjs/cqrs`, an event bus, or a broker until that is true, and write the ADR first.
 
-**Example:**
+HTTP or gRPC only after an ADR has split the process.
+
 ```typescript
-// In Billing context, when subscription activates:
 @Injectable()
-export class BillingApplicationService {
-  constructor(private eventBus: EventBus) {}
-  
-  async activateSubscription(subscriptionId: string) {
-    // ... business logic
-    await this.eventBus.publish(
-      new SubscriptionActivatedEvent(subscriptionId, tenantId)
-    );
-  }
-}
+export class OpenEngagementService {
+  constructor(
+    private readonly memberships: MembershipService,
+    private readonly engagements: EngagementRepository,
+  ) {}
 
-// In Metering context, listen:
-@EventsHandler(SubscriptionActivatedEvent)
-export class SubscriptionActivatedHandler {
-  async handle(event: SubscriptionActivatedEvent) {
-    // Set up usage tracking for this tenant
+  async open(actor: Actor, command: OpenEngagementDto): Promise<EngagementResponseDto> {
+    this.memberships.assertCanWrite(actor);
+    const opened = await this.engagements.insert(actor.tenantId, command.name);
+    return { id: opened.id, name: opened.name };
   }
 }
 ```
@@ -124,11 +107,10 @@ export class SubscriptionActivatedHandler {
 
 Break the implementation into phases that deliver value early:
 
-**Phase 1: MVP (Weeks 1-2)**
-- Core happy path only
-- Minimal validation
-- Manual fallbacks acceptable
-- Goal: Prove the value
+**Phase 1: MVP**
+- One value stream, happy path plus the failures that lose money or data
+- Validation pipe, DTO decorators, and tenant checks from the first endpoint
+- Goal: Prove the value without teaching the next agent a sloppy shape
 
 **Phase 2: Hardening (Weeks 3-4)**
 - Error handling

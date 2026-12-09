@@ -18,6 +18,8 @@ import { crossContextImportRule } from './cross-context-import.js';
 import { globalFeatureModuleRule } from './global-feature-module.js';
 import { consoleLogRule } from './console-log.js';
 import { bodyTypedAsEntityRule } from './body-typed-as-entity.js';
+import { clientTenantIdRule } from './client-tenant-id.js';
+import { typeormSynchronizeRule } from './typeorm-synchronize.js';
 
 export const rules: Rule[] = [
   // P0 - Security
@@ -36,6 +38,8 @@ export const rules: Rule[] = [
   crossContextImportRule,
   globalFeatureModuleRule,
   bodyTypedAsEntityRule,
+  clientTenantIdRule,
+  typeormSynchronizeRule,
   
   // P1 - Validation
   missingDtoValidationRule,

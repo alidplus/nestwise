@@ -29,7 +29,7 @@ Ask these questions in a conversational flow, not as a form. Infer obvious answe
 - Expected growth over the next 12 months?
 
 **Technical Constraints:**
-- Preferred persistence? (PostgreSQL/MySQL + TypeORM, Prisma, raw SQL)
+- Persistence? Default is PostgreSQL with TypeORM. Choose Prisma or raw SQL only when TypeORM cannot meet a constraint, and record that in an ADR.
 - Required integrations? (payment processors, auth providers, external APIs)
 - Deployment target? (AWS, GCP, Azure, self-hosted, serverless)
 - Compliance requirements? (GDPR, HIPAA, SOC2, PCI-DSS)
@@ -151,7 +151,7 @@ src/
 
 1. **Presentation** depends on Application
 2. **Application** depends on Domain
-3. **Infrastructure** depends on Domain (through interfaces)
+3. **Infrastructure** depends on Domain through a port (an injection token). A TypeScript interface alone is not a Nest provider.
 4. **Domain** depends on nothing
 
 Violations are technical debt.
@@ -165,11 +165,11 @@ Violations are technical debt.
 [Standard file organization within a module]
 
 **Inter-module communication:**
-[Event-driven, shared interfaces, or direct calls]
+In-process application service when `mayImport` allows it. A domain event only when the caller must commit even if the other context fails, recorded in an ADR.
 
 ## Persistence
 
-**ORM:** [TypeORM | Prisma | raw SQL]
+**ORM:** TypeORM unless an ADR names Prisma or raw SQL, and why TypeORM was not enough.
 
 **Repository Pattern:**
 [Whether to use repositories, what they expose, where they live]

@@ -22,7 +22,7 @@ Verify: Check the module's `imports` array. If it imports more than 5 other feat
 - **Controllers Don't Inject Repositories:** Controllers call application services, never repositories directly
 - **Correct Scopes:** Singleton by default; request-scoped only when holding request-specific state
 - **Minimal Providers:** Each module exports only what other modules consume; implementation details stay private
-- **Interface-Based Injection:** External dependencies injected via interfaces (`@Inject('PAYMENT_GATEWAY')`) not concrete classes
+- **Ports use tokens:** TypeScript interfaces are erased and cannot be injected. Bind an external dependency to a token (`@Inject(PAYMENT_GATEWAY)`) and implement it in infrastructure. Inject concrete classes for in-process application services.
 
 Verify: Search for `repository` in controller files. Zero occurrences is correct.
 
@@ -49,7 +49,9 @@ Verify: Search for empty catch blocks `catch (e) {}` or `catch (error) {}` with 
 ### Security
 
 - **No process.env Outside ConfigModule:** All env access through `ConfigService`, validated on startup
-- **Parameterized Queries:** No raw SQL with string concatenation
+- **Parameterized Queries:** No raw SQL with string concatenation or template interpolation, including `.where(\`...\`)`
+- **Schema via migrations:** `synchronize: false`. TypeORM must not alter production tables on boot.
+- **Tenant from the actor:** `tenantId` comes from the authenticated membership, never from the body, query, or a client-chosen route param.
 - **Authentication on Non-Public Routes:** Guards on every controller/route except explicitly public ones
 - **Authorization Checks:** Permission checks in guards or service layer, never in controllers
 - **Rate Limiting:** Expensive operations have throttling (`@Throttle()`)
@@ -71,7 +73,7 @@ Verify: Run test coverage. Domain services should be >90%, overall >70%.
 - **Consistent Naming:** `*.service.ts` for services, `*.controller.ts` for controllers, `*.entity.ts` for entities
 - **Layered Structure:** Domain, application, infrastructure, presentation folders when complexity warrants
 - **Co-located Tests:** `*.spec.ts` files next to what they test
-- **Barrel Exports:** `index.ts` exports public API, keeps internals private
+- **No module barrels:** Do not add `index.ts` files that re-export modules or services. They hide cycles and slow compilation. A context's public API is the `exports` array of its module.
 
 Verify: Check file names. Inconsistent extensions or random names indicate organizational drift.
 
@@ -116,6 +118,12 @@ These patterns are always wrong. No business requirement justifies them. If you 
 
 Follow these defaults unless ARCHITECTURE.md says otherwise:
 
+### Layout by stage
+
+MVP, as recorded in BUSINESS.md: one folder per bounded context. A controller, an application service, a repository, an ORM entity, and DTOs are enough. Do not create empty `domain/`, `application/`, `infrastructure/`, and `presentation/` trees for a context with one use case.
+
+Growth and Scale: use the layers below once a context has more than one use case or a real port (payments, mail). The dependency rule does not change with the folder names.
+
 ### File Structure
 
 ```
@@ -143,7 +151,7 @@ src/[context]/
 Presentation → Application → Domain ← Infrastructure
 ```
 
-No other arrows. Infrastructure implements domain interfaces; domain knows nothing about persistence.
+No other arrows. Infrastructure implements domain ports (injection tokens). Domain does not import infrastructure. A TypeScript interface is not a provider.
 
 ### Module Exports
 

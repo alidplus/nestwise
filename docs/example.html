@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier example · Nestwise</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html" aria-current="page">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Atelier</h1>
+      <p>A multi-tenant B2B workspace for small client-service firms. The source is <code>examples/atelier</code>. It is the path from a blank project through init, shape, context files, and scaffolded NestJS 11 modules. <code>nestwise check examples/atelier</code> reports no findings.</p>
+
+      <h2>1. Init</h2>
+      <p>The interview would establish: firms pay a seat fee, staff are members, stage is MVP, one Postgres database, NestJS 11, TypeORM. Non-goals are microservices, CQRS, and a payment gateway. <code>npx nestwise init --templates</code> is the blank version of the files that are already filled in.</p>
+
+      <h2>2. Shape</h2>
+      <p>Four contexts, not four services.</p>
+      <ul>
+        <li><strong>Identity</strong> owns users and passwords. It does not know what a firm is.</li>
+        <li><strong>Tenancy</strong> owns organizations and memberships. Opening a firm writes both rows in one transaction and returns a tenant-scoped session.</li>
+        <li><strong>Engagements</strong> may import tenancy, and only to ask <code>MembershipService</code> whether the actor belongs.</li>
+        <li><strong>Billing</strong> may import tenancy for the same check. An invoice copies the customer name and the amount. It does not read engagement tables.</li>
+      </ul>
+      <p>No domain events. Nothing in this slice must commit when a listener fails.</p>
+
+      <h2>3. Context files</h2>
+      <ul>
+        <li><code>BUSINESS.md</code>, <code>DOMAIN.md</code>, <code>ARCHITECTURE.md</code></li>
+        <li><code>nestwise.config.json</code> with <code>globalAuthGuard: true</code> and the <code>mayImport</code> edges</li>
+        <li><code>docs/decisions/0001-modular-monolith.md</code></li>
+        <li><code>docs/decisions/0002-typeorm.md</code></li>
+        <li><code>docs/decisions/0003-organization-session.md</code> for the one waived route</li>
+      </ul>
+
+      <h2>4. Scaffold</h2>
+      <p>Each context has a module that exports application services only (tenancy exports <code>MembershipService</code>). Controllers call those services. Repositories wrap TypeORM and are not exported. Request DTOs use class-validator. <code>main.ts</code> sets the whitelist pipe. <code>synchronize</code> is false. A migration in <code>src/database/migrations</code> creates the tables.</p>
+      <p>Auth is one <code>APP_GUARD</code> (<code>SessionGuard</code>). Register, login, and health are <code>@Public()</code>. Engagement and invoice routes add <code>TenantGuard</code>. The tenant id is a claim on the HMAC session, minted only after a membership lookup.</p>
+      <p><code>POST /organizations/:organizationId/session</code> takes the id from the URL. That trips <code>client-tenant-id</code>. The line is waived, and ADR 0003 says why: the service refuses to mint a token unless the user is a member.</p>
+
+      <h2>5. Check</h2>
+      <pre><code>npm run build
+node checker/dist/cli.js check examples/atelier
+# Nestwise check: no findings</code></pre>
+      <p>Domain tests for <code>User</code> and <code>Invoice</code> run with the repo's <code>npm test</code>. From <code>examples/atelier</code>, <code>npm install</code> and <code>npm run build</code> typecheck the Nest project. You still need Postgres and the env vars in <code>.env.example</code> to boot it.</p>
+    </main>
+  </div>
+</body>
+</html>

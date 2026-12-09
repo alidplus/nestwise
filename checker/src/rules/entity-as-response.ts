@@ -1,6 +1,7 @@
 import { SyntaxKind } from 'ts-morph';
 import type { SourceFile, Project } from 'ts-morph';
 import type { Rule, Finding } from '../types.js';
+import { controllerPersistence, importedEntityNames, typeUsesEntity } from './nest-ast.js';
 
 export const entityAsResponseRule: Rule = {
   id: 'entity-as-response',
@@ -20,6 +21,7 @@ export const entityAsResponseRule: Rule = {
       const decorator = cls.getDecorator('Controller');
       if (!decorator) continue;
 
+      const entityNames = importedEntityNames(sourceFile);
       const methods = cls.getMethods();
       
       for (const method of methods) {
@@ -31,8 +33,7 @@ export const entityAsResponseRule: Rule = {
 
         const returnTypeText = method.getReturnTypeNode()?.getText() ?? '';
         
-        // Check if return type contains 'Entity'
-        if (returnTypeText.includes('Entity') && !returnTypeText.includes('Dto')) {
+        if (typeUsesEntity(returnTypeText, entityNames)) {
           findings.push({
             rule: 'entity-as-response',
             severity: 'P1',
@@ -55,10 +56,7 @@ export const entityAsResponseRule: Rule = {
 
           const exprText = expr.getText();
           
-          // Look for repository calls being returned directly
-          if (exprText.includes('.findOne') || 
-              exprText.includes('.find(') ||
-              exprText.includes('.save(')) {
+          if (controllerPersistence(exprText)) {
             findings.push({
               rule: 'entity-as-response',
               severity: 'P1',

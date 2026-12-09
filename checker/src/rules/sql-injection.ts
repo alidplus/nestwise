@@ -16,10 +16,7 @@ export const sqlInjectionRule: Rule = {
       const expr = call.getExpression();
       const exprText = expr.getText();
       
-      // Look for .query() or .execute() calls
-      if (!exprText.includes('.query') && !exprText.includes('.execute')) {
-        continue;
-      }
+      if (!isSqlCall(exprText)) continue;
 
       const args = call.getArguments();
       if (args.length === 0) continue;
@@ -56,3 +53,9 @@ export const sqlInjectionRule: Rule = {
     return findings;
   },
 };
+
+const SQL_CALL = /\.(query|execute|where|andWhere|orWhere|having|orderBy|addOrderBy)\s*$/;
+
+function isSqlCall(expression: string): boolean {
+  return SQL_CALL.test(expression);
+}

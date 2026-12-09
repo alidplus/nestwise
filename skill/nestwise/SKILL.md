@@ -14,9 +14,9 @@ Core principles:
 
 ## Setup
 
-1. Run `npx nestwise context [--target <module-path>]` once per session from the project root. It loads BUSINESS.md, DOMAIN.md, and ARCHITECTURE.md (the long-term memory that keeps agents on plan), plus any relevant ADRs from `docs/decisions/`. Follow its directives.
+1. Run `npx nestwise context` once per session from the project root. It prints which of BUSINESS.md, DOMAIN.md, ARCHITECTURE.md, and `docs/decisions/` are present. Read the ones that exist. Do not invent sections they do not contain.
 
-2. Load the request's command reference from the Commands table, or [reference/planning.md](reference/planning.md) for new projects. Each command has specific guidance on when and how to use it.
+2. Load the request's command reference from the Commands table. A new product starts at [reference/init.md](reference/init.md), then [reference/shape.md](reference/shape.md). Each command has specific guidance on when and how to use it.
 
 3. After resolving direction, read [reference/quality-floor.md](reference/quality-floor.md) immediately before any backend code edit. It carries the quality baseline, the absolute bans, and the patterns no detector catches.
 
@@ -64,7 +64,7 @@ Routing:
 
 After init writes context files, resume immediately without reloading context.
 
-**Check:** `npx nestwise check [--fix] [--config <path>]` runs static analysis and reports architecture violations with severities (P0-P3), file/line locations, and exit codes for CI. It enforces module boundaries, dependency rules, and common anti-patterns without an LLM.
+**Check:** `npx nestwise check [--github] [--json] [--config <path>]` runs static analysis and reports architecture violations with severities (P0-P3) and file/line locations. Exit code 2 when any finding exists, so CI fails. It does not rewrite code. Hooks print the same findings and always exit 0.
 
 **Hooks:** `/nestwise hooks <on|off|status>` manages the architecture checker hook for this project (auto-runs after TypeScript edits and surfaces findings). Load [reference/hooks.md](reference/hooks.md) when the user invokes it.
 
@@ -123,4 +123,4 @@ Common defaults AI agents reach for that undermine architecture:
 - **Event sourcing** - Complex event stores for simple domain
 - **Generic repositories** - Abstraction that adds no value
 
-Each anti-pattern is detected by `npx nestwise check` where statically analyzable, with references to the correct pattern in ARCHITECTURE.md.
+The full catalogue and the replacement for each row live in [reference/anti-slop.md](reference/anti-slop.md). `npx nestwise check` flags the rows that are visible in syntax. `audit` and `critique` cover the rest. Do not claim a clean check means the design is sound.

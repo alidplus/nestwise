@@ -1,0 +1,9 @@
+{
+  "name": "nestwise",
+  "version": "0.1.0",
+  "description": "Keep coding agents on a NestJS architecture: context files, playbooks, and a deterministic checker.",
+  "author": {
+    "name": "alidplus",
+    "url": "https://github.com/alidplus/nestwise"
+  }
+}

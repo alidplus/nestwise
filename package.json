@@ -18,6 +18,7 @@
     "build": "tsc -p tsconfig.build.json && node scripts/prepare-bin.mjs",
     "build:checker": "tsc -p checker/tsconfig.json && node scripts/prepare-bin.mjs",
     "prepack": "npm run build",
+    "prepublishOnly": "npm run build && npm test",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc -p tsconfig.json --noEmit",
@@ -34,13 +35,20 @@
     "ddd",
     "backend"
   ],
-  "author": "alidplus",
+  "author": "Ali Ghorbani <alidoubleplus@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alidplus/nestwise.git"
   },
   "homepage": "https://alidplus.github.io/nestwise/",
+  "bugs": {
+    "url": "https://github.com/alidplus/nestwise/issues"
+  },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "commander": "^12.0.0",
     "ts-morph": "^21.0.0",

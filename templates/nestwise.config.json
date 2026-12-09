@@ -1,6 +1,7 @@
 {
   "shared": ["src/shared", "src/config"],
   "contexts": {},
+  "globalAuthGuard": false,
   "disabledRules": [],
   "ignores": []
 }

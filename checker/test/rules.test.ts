@@ -185,6 +185,18 @@ describe('safety rules', () => {
       `,
     );
     expect(findings.filter((finding) => finding.rule === 'sql-injection')).toHaveLength(2);
+
+    const where = analyze(
+      '/app/src/users/user.repository.ts',
+      `
+        export class UserRepository {
+          search(name: string) {
+            return this.qb.where(\`user.name = '\${name}'\`);
+          }
+        }
+      `,
+    );
+    expect(ids(where)).toContain('sql-injection');
   });
 
   it('flags hardcoded secrets', () => {
@@ -230,8 +242,9 @@ describe('safety rules', () => {
         }
       `,
     );
-    expect(findings.filter((finding) => finding.rule === 'missing-dto-validation')).toHaveLength(1);
-    expect(findings[0]?.message).toContain('name');
+    expect(findings.filter((finding) => finding.rule === 'missing-dto-validation')).toHaveLength(2);
+    expect(findings.map((finding) => finding.message).join('\n')).toContain('name');
+    expect(findings.map((finding) => finding.message).join('\n')).toContain('nickname');
   });
 
   it('flags swallowed errors, any, console.log, and process.env', () => {
@@ -296,6 +309,31 @@ describe('safety rules', () => {
       `,
     );
     expect(ids(loop)).toContain('n1-query');
+
+    const arrayFind = analyze(
+      '/app/src/orders/orders.service.ts',
+      `
+        export function pick(users: Array<{ id: string }>, id: string) {
+          for (const user of users) {
+            if (users.find((item) => item.id === user.id && item.id === id)) return user;
+          }
+        }
+      `,
+    );
+    expect(ids(arrayFind)).not.toContain('n1-query');
+
+    const serviceWrites = analyze(
+      '/app/src/orders/orders.service.ts',
+      `
+        export class OrdersService {
+          place() {
+            this.orders.update(order);
+            this.audit.delete(entry);
+          }
+        }
+      `,
+    );
+    expect(ids(serviceWrites)).not.toContain('missing-transaction');
   });
 
   it('flags routes with no auth guard', () => {
@@ -310,6 +348,110 @@ describe('safety rules', () => {
       `,
     );
     expect(ids(findings)).toContain('missing-auth-guard');
+
+    const globalGuard = analyze(
+      '/app/src/reports/reports.controller.ts',
+      `
+        @Controller('reports')
+        export class ReportsController {
+          @Get()
+          list() { return this.reports.list(); }
+        }
+      `,
+      { globalAuthGuard: true },
+    );
+    expect(ids(globalGuard)).not.toContain('missing-auth-guard');
+  });
+
+  it('does not treat a service named update as a fat controller', () => {
+    const findings = analyze(
+      '/app/src/users/users.controller.ts',
+      `
+        @Controller('users')
+        @UseGuards(AuthGuard)
+        export class UsersController {
+          constructor(private readonly users: UsersService) {}
+          @Patch(':id')
+          update(@Param('id') id: string, @Body() dto: UpdateUserDto): Promise<UserResponseDto> {
+            return this.users.update(id, dto);
+          }
+          @Get(':id')
+          findOne(@Param('id') id: string): Promise<UserResponseDto> {
+            return this.users.findOne(id);
+          }
+        }
+      `,
+    );
+    expect(ids(findings)).not.toContain('fat-controller');
+    expect(ids(findings)).not.toContain('entity-as-response');
+  });
+
+  it('flags a shared module that imports a feature, a client tenant id, and synchronize: true', () => {
+    const shared = analyze(
+      '/app/src/shared/shared.module.ts',
+      `
+        @Module({ imports: [BillingModule, ConfigModule] })
+        export class SharedModule {}
+      `,
+    );
+    expect(ids(shared)).toContain('god-module');
+
+    const kernel = analyze(
+      '/app/src/shared/shared.module.ts',
+      `
+        @Module({ imports: [ConfigModule, TypeOrmModule.forFeature([IdEntity])] })
+        export class SharedModule {}
+      `,
+    );
+    expect(ids(kernel)).not.toContain('god-module');
+
+    const dto = analyze(
+      '/app/src/billing/dto/create-invoice.dto.ts',
+      `
+        export class CreateInvoiceDto {
+          @IsString()
+          tenantId: string;
+        }
+      `,
+    );
+    expect(ids(dto)).toContain('client-tenant-id');
+
+    const schema = analyze(
+      '/app/src/app.module.ts',
+      `
+        export const dataSource = { synchronize: true };
+      `,
+    );
+    expect(ids(schema)).toContain('typeorm-synchronize');
+  });
+
+  it('allows any on a catch variable and flags a missing pipe', () => {
+    const caught = analyze(
+      '/app/src/users/users.service.ts',
+      `
+        export class UsersService {
+          run() {
+            try {
+              this.work();
+            } catch (error: any) {
+              throw error;
+            }
+          }
+        }
+      `,
+    );
+    expect(ids(caught)).not.toContain('any-type');
+
+    const boot = analyze(
+      '/app/src/main.ts',
+      `
+        export async function bootstrap() {
+          const app = await NestFactory.create(AppModule);
+          await app.listen(3000);
+        }
+      `,
+    );
+    expect(ids(boot)).toContain('missing-validation-whitelist');
   });
 
 });

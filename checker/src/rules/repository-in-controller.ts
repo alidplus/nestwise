@@ -27,9 +27,21 @@ export const repositoryInControllerRule: Rule = {
       
       for (const param of parameters) {
         const typeName = param.getTypeNode()?.getText() ?? '';
-        
-        // Check if parameter is a repository
-        if (typeName.includes('Repository') || typeName.includes('repository')) {
+        const injectRepoDecorator = param.getDecorators().find((d) => d.getName() === 'InjectRepository');
+
+        if (injectRepoDecorator) {
+          findings.push({
+            rule: 'repository-in-controller',
+            severity: 'P1',
+            file: sourceFile.getFilePath(),
+            line: param.getStartLineNumber(),
+            message: 'Controller uses @InjectRepository. Repositories belong in the infrastructure layer.',
+            fix: 'Create an application service that uses the repository',
+          });
+          continue;
+        }
+
+        if (/\b(Repository|EntityManager|DataSource)\b/.test(typeName)) {
           findings.push({
             rule: 'repository-in-controller',
             severity: 'P1',
@@ -37,22 +49,6 @@ export const repositoryInControllerRule: Rule = {
             line: param.getStartLineNumber(),
             message: `Controller injects ${typeName}. Controllers should only inject application services.`,
             fix: 'Create an application service and inject that instead',
-          });
-        }
-
-        // Check for TypeORM's InjectRepository decorator
-        const injectRepoDecorator = param.getDecorators().find(d => 
-          d.getName() === 'InjectRepository'
-        );
-        
-        if (injectRepoDecorator) {
-          findings.push({
-            rule: 'repository-in-controller',
-            severity: 'P1',
-            file: sourceFile.getFilePath(),
-            line: param.getStartLineNumber(),
-            message: 'Controller uses @InjectRepository. Repositories belong in infrastructure layer.',
-            fix: 'Create an application service that uses the repository',
           });
         }
       }

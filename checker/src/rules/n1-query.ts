@@ -1,6 +1,7 @@
 import { SyntaxKind } from 'ts-morph';
 import type { SourceFile, Project } from 'ts-morph';
 import type { Rule, Finding } from '../types.js';
+import { loopDbAccess } from './nest-ast.js';
 
 export const n1QueryRule: Rule = {
   id: 'n1-query',
@@ -16,19 +17,7 @@ export const n1QueryRule: Rule = {
       const body = forStmt.getStatement();
       if (!body) continue;
 
-      const bodyText = body.getText();
-      
-      // Look for database access patterns in loop
-      const hasDbAccess = 
-        bodyText.includes('.findOne') ||
-        bodyText.includes('.find(') ||
-        bodyText.includes('.query(') ||
-        bodyText.includes('await ') && (
-          bodyText.includes('.relations') ||
-          bodyText.includes('.leftJoinAndSelect')
-        );
-
-      if (hasDbAccess) {
+      if (loopDbAccess(body.getText())) {
         findings.push({
           rule: 'n1-query',
           severity: 'P2',
@@ -54,11 +43,7 @@ export const n1QueryRule: Rule = {
       const arg = args[0];
       const argText = arg.getText();
       
-      if (argText.includes('.map') && (
-        argText.includes('.findOne') ||
-        argText.includes('.find(') ||
-        argText.includes('.query')
-      )) {
+      if (argText.includes('.map') && loopDbAccess(argText)) {
         findings.push({
           rule: 'n1-query',
           severity: 'P2',

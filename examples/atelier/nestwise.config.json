@@ -1,0 +1,10 @@
+{
+  "shared": ["src/shared", "src/config"],
+  "globalAuthGuard": true,
+  "contexts": {
+    "identity": { "path": "src/identity", "mayImport": [] },
+    "tenancy": { "path": "src/tenancy", "mayImport": [] },
+    "engagements": { "path": "src/engagements", "mayImport": ["tenancy"] },
+    "billing": { "path": "src/billing", "mayImport": ["tenancy"] }
+  }
+}

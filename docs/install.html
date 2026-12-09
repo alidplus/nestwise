@@ -40,6 +40,7 @@ npx nestwise update
 npx nestwise hooks status</code></pre>
       <p><code>--scope global</code> requires <code>--providers</code>. Hooks are always project-local. After install, reload the tool and run <code>/nestwise init</code>.</p>
       <p>Until the package is on npm, clone the repo, <code>npm install</code>, <code>npm run build</code>, and run <code>node checker/dist/cli.js</code>. A packed tarball works the same way: <code>npm pack</code> then <code>npx --package ./nestwise-0.1.0.tgz nestwise check</code>.</p>
+      <p>Maintainers publish by bumping the version and pushing a <code>v*</code> tag. The steps, and how to switch from an npm token to trusted publishing, are in <a href="https://github.com/alidplus/nestwise/blob/main/RELEASING.md">RELEASING.md</a>.</p>
 
       <h2>Where each tool reads the skill</h2>
       <table>

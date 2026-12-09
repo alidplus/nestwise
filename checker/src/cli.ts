@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Command } from 'commander';
 import { check, exitCodeFor, listRules } from './index.js';
-import { loadBrand } from './brand.js';
+import { loadBrand, packageRoot } from './brand.js';
 import { contextReport } from './context-command.js';
 import { runHook } from './hook-run.js';
 import { disableHooks, hookStatus } from './hooks-manifest.js';
@@ -18,7 +19,7 @@ export function buildProgram(): Command {
   program
     .name(brand.command)
     .description(brand.description)
-    .version('0.1.0');
+    .version(readPackageVersion());
 
   program
     .command('check')
@@ -133,8 +134,7 @@ export function buildProgram(): Command {
   return program;
 }
 
-const isDirect = process.argv[1] && import.meta.url === pathToFileUrl(process.argv[1]);
-if (isDirect) {
+if (isMainModule()) {
   buildProgram().parseAsync(process.argv).catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     console.error(message);
@@ -142,7 +142,22 @@ if (isDirect) {
   });
 }
 
-function pathToFileUrl(file: string): string {
-  const resolved = path.resolve(file);
-  return new URL(`file://${resolved}`).href;
+function readPackageVersion(): string {
+  try {
+    const pkg = JSON.parse(readFileSync(path.join(packageRoot(), 'package.json'), 'utf8')) as { version?: string };
+    return pkg.version ?? '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+/** True when node executes this file, including via an npm/npx bin symlink. */
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(entry)).href;
+  } catch {
+    return import.meta.url === pathToFileURL(path.resolve(entry)).href;
+  }
 }

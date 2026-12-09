@@ -44,7 +44,7 @@ Domain errors and the HTTP status each one maps to. What is logged. What is neve
 
 ## Authentication and Authorization
 
-How the actor is established, and where the tenant and the permission are checked. Client-supplied tenant ids are not trusted.
+How the actor is established. Prefer one global `APP_GUARD` plus `@Public()` for routes that must stay open, and set `globalAuthGuard` in the checker config when you do. The tenant and the permission are checked in the guard or the application service. Client-supplied tenant ids are not trusted.
 
 ## Config
 
@@ -75,6 +75,7 @@ Known violations, with file paths. Empty if the code matches this document.
 ```nestwise
 {
   "shared": ["src/shared", "src/config"],
+  "globalAuthGuard": false,
   "contexts": {
     "example": { "path": "src/example", "mayImport": [] }
   }

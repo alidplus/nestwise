@@ -1,6 +1,7 @@
 import { SyntaxKind } from 'ts-morph';
 import type { SourceFile, Project } from 'ts-morph';
 import type { Rule, Finding } from '../types.js';
+import { controllerPersistence } from './nest-ast.js';
 
 export const fatControllerRule: Rule = {
   id: 'fat-controller',
@@ -48,28 +49,16 @@ export const fatControllerRule: Rule = {
           });
         }
 
-        // Red flag: Business logic keywords in controller
         const methodText = method.getText();
-        const businessLogicPatterns = [
-          /new\s+\w+Entity\(/,  // Creating entities
-          /\.save\(/,            // Direct persistence
-          /\.update\(/,
-          /\.delete\(/,
-          /if\s*\([^)]+\)\s*{[^}]{50,}}/,  // Complex conditionals
-        ];
-
-        for (const pattern of businessLogicPatterns) {
-          if (pattern.test(methodText)) {
-            findings.push({
-              rule: 'fat-controller',
-              severity: 'P1',
-              file: sourceFile.getFilePath(),
-              line: method.getStartLineNumber(),
-              message: `Method ${method.getName()} contains business logic. Move to application service.`,
-              fix: 'Create or use an application service for business logic',
-            });
-            break;
-          }
+        if (/new\s+\w+Entity\s*\(/.test(methodText) || controllerPersistence(methodText)) {
+          findings.push({
+            rule: 'fat-controller',
+            severity: 'P1',
+            file: sourceFile.getFilePath(),
+            line: method.getStartLineNumber(),
+            message: `Method ${method.getName()} contains persistence. Move it to an application service.`,
+            fix: 'Create or use an application service. A service method named update or delete is not persistence.',
+          });
         }
       }
     }

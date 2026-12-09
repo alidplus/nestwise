@@ -19,10 +19,8 @@ export const anyTypeRule: Rule = {
     const anyKeywordNodes = sourceFile.getDescendantsOfKind(SyntaxKind.AnyKeyword);
     
     for (const node of anyKeywordNodes) {
-      const parent = node.getParent();
-      
-      // Allow "any" in catch blocks - that's often unavoidable
-      if (parent?.getKind() === SyntaxKind.CatchClause) {
+      // `catch (error: any)` — the keyword sits under the catch variable, not the clause.
+      if (node.getAncestors().some((ancestor) => ancestor.getKind() === SyntaxKind.CatchClause)) {
         continue;
       }
 

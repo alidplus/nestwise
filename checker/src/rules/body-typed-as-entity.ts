@@ -1,5 +1,6 @@
 import type { SourceFile, Project } from 'ts-morph';
 import type { Finding, Rule } from '../types.js';
+import { importedEntityNames, typeUsesEntity } from './nest-ast.js';
 
 export const bodyTypedAsEntityRule: Rule = {
   id: 'body-typed-as-entity',
@@ -10,6 +11,7 @@ export const bodyTypedAsEntityRule: Rule = {
     if (!sourceFile.getFilePath().includes('.controller.ts')) return [];
 
     const findings: Finding[] = [];
+    const entityNames = importedEntityNames(sourceFile);
     for (const cls of sourceFile.getClasses()) {
       if (!cls.getDecorator('Controller')) continue;
       for (const method of cls.getMethods()) {
@@ -17,7 +19,7 @@ export const bodyTypedAsEntityRule: Rule = {
           const isBody = param.getDecorators().some((d) => d.getName() === 'Body');
           if (!isBody) continue;
           const typeName = param.getTypeNode()?.getText() ?? '';
-          if (typeName.includes('Entity') && !typeName.includes('Dto')) {
+          if (typeUsesEntity(typeName, entityNames)) {
             findings.push({
               rule: 'body-typed-as-entity',
               severity: 'P1',

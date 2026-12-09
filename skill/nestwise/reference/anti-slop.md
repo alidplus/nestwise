@@ -36,6 +36,8 @@ Defaults agents reach for when they have no architecture to follow. Each one has
 | N+1 in a loop | Latency grows with the collection. | One query with a join or `IN`. |
 | Cross-context SQL or repository | The other context's invariants are bypassed. | Its application service, or an event. |
 | Generic `BaseRepository<T>` | An abstraction with one implementation and a leaky type. | A repository per aggregate, with the methods the use cases need. |
+| `synchronize: true` | TypeORM alters tables on boot, including drops. | `synchronize: false` and a migration. |
+| `tenantId` on the request body | Any caller can name another tenant. | Tenant id from the authenticated membership. |
 
 ## Safety
 

@@ -1,6 +1,6 @@
-import { SyntaxKind } from 'ts-morph';
 import type { SourceFile, Project } from 'ts-morph';
 import type { Rule, Finding } from '../types.js';
+import { isTypeValidator } from './nest-ast.js';
 
 export const missingDtoValidationRule: Rule = {
   id: 'missing-dto-validation',
@@ -19,6 +19,7 @@ export const missingDtoValidationRule: Rule = {
     for (const cls of classes) {
       const className = cls.getName();
       if (!className || !className.includes('Dto')) continue;
+      if (className.endsWith('ResponseDto') || sourceFile.getBaseName().includes('.response.dto.ts')) continue;
 
       const properties = cls.getProperties();
       
@@ -26,25 +27,16 @@ export const missingDtoValidationRule: Rule = {
 
       for (const prop of properties) {
         const decorators = prop.getDecorators();
-        
-        // Check if property has any validation decorator
-        const hasValidation = decorators.some(d => {
-          const name = d.getName();
-          return name.startsWith('Is') || 
-                 name.startsWith('Min') || 
-                 name.startsWith('Max') ||
-                 name === 'ValidateNested' ||
-                 name === 'IsOptional';
-        });
+        const hasTypeValidator = decorators.some((decorator) => isTypeValidator(decorator.getName()));
 
-        if (!hasValidation && !prop.hasQuestionToken()) {
+        if (!hasTypeValidator) {
           findings.push({
             rule: 'missing-dto-validation',
             severity: 'P1',
             file: sourceFile.getFilePath(),
             line: prop.getStartLineNumber(),
-            message: `Property '${prop.getName()}' in ${className} has no validation decorator`,
-            fix: 'Add appropriate class-validator decorator (e.g., @IsString(), @IsEmail())',
+            message: `Property '${prop.getName()}' in ${className} has no type validator. @IsOptional() alone accepts any value.`,
+            fix: 'Add a class-validator type decorator (for example @IsString() or @IsEmail()). Pair @IsOptional() with one.',
           });
         }
       }

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checker · Nestwise</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a><nav aria-label="Primary"><a href="commands.html">Commands</a><a href="example.html">Example</a></nav></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html" aria-current="page">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Checker</h1>
+      <p>The checker is AST-only (ts-morph). It reads decorators and type-node text. It does not need <code>@nestjs/*</code> installed, and it does not follow types through <code>node_modules</code>. Specs and tests are skipped. A clean run is not a design review. Use <a href="commands.html">audit</a> and <a href="commands.html">critique</a> for that.</p>
+      <p><code>npx nestwise check --list-rules</code> prints the catalogue. Exit codes, waivers, and config are below the rules.</p>
+      <ul class="toc">
+        <li><a href="#sql-injection">sql-injection</a></li>
+        <li><a href="#hardcoded-secret">hardcoded-secret</a></li>
+        <li><a href="#missing-validation-whitelist">missing-validation-whitelist</a></li>
+        <li><a href="#fat-controller">fat-controller</a></li>
+        <li><a href="#repository-in-controller">repository-in-controller</a></li>
+        <li><a href="#entity-as-response">entity-as-response</a></li>
+        <li><a href="#body-typed-as-entity">body-typed-as-entity</a></li>
+        <li><a href="#circular-dependency">circular-dependency</a></li>
+        <li><a href="#god-module">god-module</a></li>
+        <li><a href="#cross-context-import">cross-context-import</a></li>
+        <li><a href="#global-feature-module">global-feature-module</a></li>
+        <li><a href="#client-tenant-id">client-tenant-id</a></li>
+        <li><a href="#typeorm-synchronize">typeorm-synchronize</a></li>
+        <li><a href="#missing-dto-validation">missing-dto-validation</a></li>
+        <li><a href="#swallowed-error">swallowed-error</a></li>
+        <li><a href="#process-env-outside-config">process-env-outside-config</a></li>
+        <li><a href="#missing-auth-guard">missing-auth-guard</a></li>
+        <li><a href="#missing-transaction">missing-transaction</a></li>
+        <li><a href="#n1-query">n1-query</a></li>
+        <li><a href="#any-type">any-type</a></li>
+        <li><a href="#console-log">console-log</a></li>
+      </ul>
+
+      <article class="rule" id="sql-injection">
+        <header><h2>sql-injection</h2><span class="sev p0">P0</span></header>
+        <p>A <code>.query</code>, <code>.execute</code>, <code>.where</code>, <code>.andWhere</code>, <code>.orWhere</code>, <code>.having</code>, <code>.orderBy</code>, or <code>.addOrderBy</code> call whose first argument is a template with interpolation or a string concatenated with <code>+</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>this.db.query(`SELECT * FROM users WHERE id = '${id}'`);
+this.qb.where('name = ' + name);</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>this.users.createQueryBuilder('user')
+  .where('user.id = :id', { id })
+  .getOne();</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="hardcoded-secret">
+        <header><h2>hardcoded-secret</h2><span class="sev p0">P0</span></header>
+        <p>A string literal that matches a live Stripe key, a GitHub token, a Slack token, a Google API key, or a Postgres URL with a password. Also any property whose name contains <code>secret</code>, <code>password</code>, <code>apikey</code>, or <code>token</code> when the literal is longer than 8 characters. Specs are not scanned. A long random base64 string by itself is not enough.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>export const db = {
+  password: 'correct-horse-battery',
+};</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>const password = this.config.getOrThrow&lt;string&gt;('databasePassword');</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="missing-validation-whitelist">
+        <header><h2>missing-validation-whitelist</h2><span class="sev p0">P0</span></header>
+        <p>In <code>main.ts</code> or a bootstrap file: <code>new ValidationPipe</code> with no options, without <code>whitelist</code>, or with <code>whitelist: false</code>. Also <code>NestFactory</code> with no <code>ValidationPipe</code> at all.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>app.useGlobalPipes(new ValidationPipe({ transform: true }));</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>app.useGlobalPipes(new ValidationPipe({
+  whitelist: true,
+  forbidNonWhitelisted: true,
+  transform: true,
+}));</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="fat-controller">
+        <header><h2>fat-controller</h2><span class="sev p1">P1</span></header>
+        <p>A routed controller method with more than 10 statements, or one that constructs an <code>Entity</code> or calls persistence (<code>.save</code>, <code>.remove</code>, <code>createQueryBuilder</code>, or <code>repo</code>/<code>manager</code> writes). A service method named <code>update</code> or <code>delete</code> is not persistence.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>@Post()
+create(@Body() dto: CreateUserDto) {
+  return this.users.save(dto);
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>@Patch(':id')
+update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+  return this.users.update(id, dto);
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="repository-in-controller">
+        <header><h2>repository-in-controller</h2><span class="sev p1">P1</span></header>
+        <p>A controller constructor parameter decorated with <code>@InjectRepository</code>, or typed as <code>Repository</code>, <code>EntityManager</code>, or <code>DataSource</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>constructor(
+  @InjectRepository(UserOrmEntity)
+  private readonly users: Repository&lt;UserOrmEntity&gt;,
+) {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>constructor(private readonly users: RegisterUserService) {}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="entity-as-response">
+        <header><h2>entity-as-response</h2><span class="sev p1">P1</span></header>
+        <p>A routed method whose declared return type contains <code>Entity</code> (and not <code>Dto</code>), or whose return type is a name imported from a <code>.entity</code> or <code>.orm-entity</code> module, or that returns a persistence call.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>@Get(':id')
+findOne(@Param('id') id: string): Promise&lt;UserEntity&gt; {
+  return this.users.findOne(id);
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>@Get(':id')
+findOne(@Param('id') id: string): Promise&lt;UserResponse&gt; {
+  return this.users.findOne(id);
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="body-typed-as-entity">
+        <header><h2>body-typed-as-entity</h2><span class="sev p1">P1</span></header>
+        <p><code>@Body()</code> typed as something containing <code>Entity</code>, or as a name imported from an entity module.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>create(@Body() body: UserEntity) {
+  return this.users.create(body);
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>create(@Body() dto: CreateUserDto) {
+  return this.users.create(dto);
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="circular-dependency">
+        <header><h2>circular-dependency</h2><span class="sev p1">P1</span></header>
+        <p><code>forwardRef(</code> inside a <code>*.module.ts</code> file.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>@Module({ imports: [forwardRef(() =&gt; BillingModule)] })
+export class OrdersModule {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>@Module({ imports: [TenancyModule] })
+export class BillingModule {}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="god-module">
+        <header><h2>god-module</h2><span class="sev p1">P1</span></header>
+        <p>A feature module with more than 8 imports. <code>app.module.ts</code> is the composition root and is not flagged. <code>shared.module.ts</code> and <code>common.module.ts</code> are flagged when they import anything other than infrastructure modules (<code>ConfigModule</code>, <code>TypeOrmModule</code>, <code>JwtModule</code>, and the other framework modules in the rule).</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>@Module({ imports: [BillingModule, ConfigModule] })
+export class SharedModule {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>@Module({ imports: [ConfigModule] })
+export class SharedModule {}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="cross-context-import">
+        <header><h2>cross-context-import</h2><span class="sev p1">P1</span></header>
+        <p>A relative import from one configured context into another that is not in <code>mayImport</code>, and not under <code>shared</code>. No config means the rule is silent. The longest matching <code>path</code> owns the file.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// tenancy.mayImport is []
+import { InvoiceService } from '../billing/invoice.service';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// billing.mayImport includes "tenancy"
+import { MembershipService } from '../../tenancy/application/membership.service';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="global-feature-module">
+        <header><h2>global-feature-module</h2><span class="sev p1">P1</span></header>
+        <p><code>@Global()</code> on a class outside <code>app.module.ts</code>, <code>config.module.ts</code>, and paths containing <code>/config/</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>@Global()
+@Module({})
+export class BillingModule {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>@Global()
+@Module({ imports: [ConfigModule.forRoot({ isGlobal: true, validate })] })
+export class AppConfigModule {}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="client-tenant-id">
+        <header><h2>client-tenant-id</h2><span class="sev p1">P1</span></header>
+        <p>In a controller, <code>@Body</code>, <code>@Query</code>, or <code>@Param</code> whose argument is exactly <code>tenantId</code> or <code>organizationId</code>. On a request DTO (not <code>*ResponseDto</code> and not <code>*.response.dto.ts</code>), a property with either name. The tenant belongs on the authenticated actor.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>export class CreateInvoiceDto {
+  @IsString()
+  tenantId: string;
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>async issue(actor: Actor, dto: IssueInvoiceDto) {
+  const organizationId = await this.memberships.requireOrganization(actor);
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="typeorm-synchronize">
+        <header><h2>typeorm-synchronize</h2><span class="sev p1">P1</span></header>
+        <p>A property assignment <code>synchronize: true</code>. Specs are not scanned, so a disposable test database can still opt in.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>TypeOrmModule.forRoot({
+  type: 'postgres',
+  synchronize: true,
+})</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>TypeOrmModule.forRootAsync({
+  useFactory: (config: ConfigService) =&gt; ({
+    type: 'postgres' as const,
+    url: config.getOrThrow&lt;string&gt;('databaseUrl'),
+    synchronize: false,
+  }),
+})</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="missing-dto-validation">
+        <header><h2>missing-dto-validation</h2><span class="sev p1">P1</span></header>
+        <p>A class whose name contains <code>Dto</code> in a <code>*.dto.ts</code> file, excluding <code>*ResponseDto</code> and <code>*.response.dto.ts</code>. Every property needs a type validator (<code>@IsString</code>, <code>@IsEmail</code>, <code>@Min</code>, <code>@Length</code>, <code>@ValidateNested</code>, and the rest of the set). <code>@IsOptional()</code> alone still flags: it accepts any JSON value.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>export class CreateUserDto {
+  name: string;
+  @IsOptional()
+  nickname?: string;
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>export class CreateUserDto {
+  @IsString()
+  @MinLength(1)
+  name!: string;
+
+  @IsOptional()
+  @IsString()
+  nickname?: string;
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="swallowed-error">
+        <header><h2>swallowed-error</h2><span class="sev p1">P1</span></header>
+        <p>An empty <code>catch</code>, a catch whose only statement is <code>console.log</code> (reported P2), or a catch body that contains <code>// TODO</code> or <code>// ignore</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>try {
+  await this.work();
+} catch (error) {
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>try {
+  value = JSON.parse(json);
+} catch (error) {
+  if (error instanceof SyntaxError) return null;
+  throw error;
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="process-env-outside-config">
+        <header><h2>process-env-outside-config</h2><span class="sev p2">P2</span></header>
+        <p><code>process.env.</code> outside <code>/config/</code>, <code>config.ts</code>, and <code>main.ts</code>. The playbook is stricter than the rule: prefer <code>ConfigService</code> even in <code>main.ts</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>const url = process.env.DATABASE_URL;</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>const url = this.config.getOrThrow&lt;string&gt;('databaseUrl');</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="missing-auth-guard">
+        <header><h2>missing-auth-guard</h2><span class="sev p2">P2</span></header>
+        <p>A routed controller method with no class or method <code>@UseGuards</code> and no <code>@Public()</code>. Skipped entirely when <code>globalAuthGuard</code> is true.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>@Controller('reports')
+export class ReportsController {
+  @Get()
+  list() { return this.reports.list(); }
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>@Public()
+@Post('login')
+login(@Body() dto: LoginDto) {
+  return this.loginService.login(dto);
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="missing-transaction">
+        <header><h2>missing-transaction</h2><span class="sev p2">P2</span></header>
+        <p>A method with two or more <code>.save(</code> calls, or repository/manager <code>update</code>/<code>delete</code>/<code>insert</code>/<code>remove</code>, whose body does not mention <code>transaction</code>, <code>queryRunner</code>, or <code>@Transaction</code>. Two service methods named <code>update</code> do not count.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>place() {
+  this.orders.save(order);
+  this.audit.save(entry);
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>return this.dataSource.transaction(async (manager) =&gt; {
+  await manager.save(organization);
+  await manager.save(membership);
+});</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="n1-query">
+        <header><h2>n1-query</h2><span class="sev p2">P2</span></header>
+        <p>Inside <code>for...of</code>, or inside <code>Promise.all</code> of a <code>.map</code>, a call that looks like persistence: <code>.query</code>, <code>createQueryBuilder</code>, or <code>repo</code>/<code>repository</code>/<code>manager</code> <code>find</code> / <code>findOne</code> / <code>findBy</code>. <code>Array.prototype.find</code> is not a query.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>for (const user of users) {
+  await repo.findOne({ where: { id: user.id } });
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>const rows = await this.engagements.find({ where: { organizationId } });</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="any-type">
+        <header><h2>any-type</h2><span class="sev p3">P3</span></header>
+        <p>The <code>any</code> keyword, except when it is the type of a <code>catch</code> variable. <code>.d.ts</code> files are skipped. Specs are not scanned.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>run(input: any) {
+  return input;
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>run(input: CreateUserDto) {
+  return input;
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="console-log">
+        <header><h2>console-log</h2><span class="sev p3">P3</span></header>
+        <p><code>console.log</code>, <code>console.debug</code>, or <code>console.info</code>. <code>console.error</code> is not this rule.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>console.log(input);</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>this.logger.log('invoice issued', invoice.id);</code></pre></div>
+        </div>
+      </article>
+
+      <h2 id="waivers">Waivers</h2>
+      <p>Prefer a fix. A waiver without a reason becomes the next agent's default.</p>
+      <pre><code>// nestwise-disable-next-line client-tenant-id
+@Param('organizationId') organizationId: string</code></pre>
+      <p>The comment can sit on the finding's line or the line above. <code>nestwise-disable &lt;rule&gt;</code> on those same lines is also honored.</p>
+      <p>In the first eight lines of a file, <code>nestwise-disable-file &lt;rule&gt;</code> skips that rule for the file. A bare <code>nestwise-disable-file</code> skips every rule in the file.</p>
+      <p>Project-wide: <code>disabledRules</code> and <code>ignores</code> in <a href="context.html#config">the config</a>. Record why in an ADR.</p>
+
+      <h2 id="exit-codes">Exit codes</h2>
+      <table>
+        <thead><tr><th>Code</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><code>check</code> found nothing, or <code>--list-rules</code> ran.</td></tr>
+          <tr><td>2</td><td><code>check</code> found one or more findings. CI should fail.</td></tr>
+          <tr><td>1</td><td>The CLI threw (bad arguments, missing skill source on install).</td></tr>
+          <tr><td>0, always</td><td>The hook launcher. Findings go to stdout. A checker bug must not fail the edit.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="github">GitHub output</h2>
+      <p><code>--github</code> prints annotations. P0 and P1 are <code>error</code>. P2 and P3 are <code>warning</code>. The workflow is on the <a href="ci.html">CI page</a>.</p>
+    </main>
+  </div>
+</body>
+</html>

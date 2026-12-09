@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CI · Nestwise</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html" aria-current="page">CI</a><a href="example.html">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>CI</h1>
+      <p>Run <code>nestwise check --github</code> in the workflow. Exit code 2 fails the job. Annotations land on the pull request: P0 and P1 as errors, P2 and P3 as warnings.</p>
+      <p>Copy <a href="https://github.com/alidplus/nestwise/blob/main/examples/github/nestwise-check.yml">examples/github/nestwise-check.yml</a> into <code>.github/workflows/</code> of the NestJS app:</p>
+      <pre><code>name: nestwise
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx nestwise check --github</code></pre>
+      <p>This repository's own workflow (<code>.github/workflows/ci.yml</code>) builds the CLI, runs the unit tests, and checks <code>examples/atelier</code> with the local binary, because the published package is not required to test itself.</p>
+      <pre><code>npm ci
+npm run build
+npm test
+node checker/dist/cli.js check examples/atelier --github</code></pre>
+      <p>Hooks stay on the developer machine. Do not point a required check at the hook launcher. It exits 0 even when findings exist.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nestwise — NestJS architecture for coding agents</title>
+  <meta name="description" content="Nestwise turns a business idea into a NestJS architecture and keeps every coding agent on that plan.">
+  <link rel="canonical" href="https://alidplus.github.io/nestwise/">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="word" href="index.html">Nestwise</a>
+    <nav aria-label="Primary">
+      <a href="install.html">Install</a>
+      <a href="commands.html">Commands</a>
+      <a href="checker.html">Checker</a>
+      <a href="example.html">Example</a>
+      <a href="https://github.com/alidplus/nestwise">GitHub</a>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Keep every agent on the same NestJS plan.</h1>
+        <p class="lede">Describe the business. Nestwise names the bounded contexts, the modules, and the rules. Those files stay in the repo, and a checker refuses the slop the next agent would otherwise commit.</p>
+        <p class="actions">
+          <a class="button" href="install.html">Install the skill</a>
+          <a class="button quiet" href="example.html">Read the Atelier example</a>
+        </p>
+      </div>
+      <div class="stage">
+        <figure class="sheet slop">
+          <figcaption>What an agent writes with no plan</figcaption>
+          <pre><code>@Controller('invoices')
+export class InvoicesController {
+  constructor(
+    @InjectRepository(Invoice)
+    private readonly repo: Repository&lt;Invoice&gt;,
+  ) {}
+
+  @Post()
+  create(@Body() body: Invoice) {
+    return this.repo.save(body);
+  }
+}</code></pre>
+        </figure>
+        <figure class="sheet clean">
+          <figcaption>What it writes after Nestwise</figcaption>
+          <pre><code>@Controller('invoices')
+@UseGuards(TenantGuard)
+export class InvoicesController {
+  constructor(private readonly billing: IssueInvoiceService) {}
+
+  @Post()
+  issue(@CurrentActor() actor: Actor, @Body() dto: IssueInvoiceDto) {
+    return this.billing.issue(actor, dto);
+  }
+}</code></pre>
+        </figure>
+        <div class="command">
+          <span>npx nestwise install</span>
+          <button type="button" data-copy="npx nestwise install">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>The plan is four files, not a chat log.</h2>
+      <p>Agents forget. The repository does not. Nestwise writes the long-term memory once, then every later session starts by reading it.</p>
+      <dl class="files">
+        <div>
+          <dt><a href="context.html#business">BUSINESS.md</a></dt>
+          <dd>Who pays, the growth stage, the value streams, and what the product will not do.</dd>
+        </div>
+        <div>
+          <dt><a href="context.html#domain">DOMAIN.md</a></dt>
+          <dd>Bounded contexts, ubiquitous language, and the invariants that must still be true when a transaction commits.</dd>
+        </div>
+        <div>
+          <dt><a href="context.html#architecture">ARCHITECTURE.md</a></dt>
+          <dd>Modules, allowed dependencies, persistence, validation, and auth. The machine-readable import rules live here and in <code>nestwise.config.json</code>.</dd>
+        </div>
+        <div>
+          <dt><a href="context.html#adrs">docs/decisions/</a></dt>
+          <dd>An ADR when the default is wrong: TypeORM over Prisma is the default, and a microservice or CQRS needs a reason.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="band">
+      <h2>Commands</h2>
+      <p>The agent runs the named ones. The CLI runs the deterministic ones. <a href="commands.html">Every command, with inputs and examples</a>.</p>
+      <table>
+        <thead><tr><th>Command</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>/nestwise init</code></td><td>Interview, then write the context files.</td></tr>
+          <tr><td><code>/nestwise shape</code></td><td>Business idea to contexts, modules, and a phased roadmap.</td></tr>
+          <tr><td><code>/nestwise plan</code></td><td>A feature change that stays inside the architecture.</td></tr>
+          <tr><td><code>/nestwise scaffold</code></td><td>Module, DTOs, repository, and a failing-invariant test.</td></tr>
+          <tr><td><code>npx nestwise check</code></td><td>AST rules. Exit 2 in CI when anything is wrong. Hooks print the same findings and exit 0.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="band">
+      <h2>Install it where the agent already lives.</h2>
+      <p><code>npx nestwise install</code> copies the skill for the tools it finds. The source of truth is <code>skill/nestwise/</code>. Harness folders are install output.</p>
+      <p><a href="install.html">Cursor, Claude Code, Codex, Copilot, Gemini CLI, OpenCode, Grok Build, skills.sh, and the Claude plugin</a>.</p>
+    </section>
+  </main>
+  <footer class="foot">
+    <ul>
+      <li><a href="install.html">Install</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="context.html">Context files</a></li>
+      <li><a href="checker.html">Checker rules</a></li>
+      <li><a href="hooks.html">Hooks</a></li>
+      <li><a href="ci.html">CI</a></li>
+      <li><a href="example.html">Atelier</a></li>
+      <li><a href="philosophy.html">Defaults</a></li>
+      <li><a href="project.html">Project</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+    </ul>
+    <p class="credit">Type: Familjen Grotesk, Atkinson Hyperlegible, Red Hat Mono. SIL Open Font License. See <code>fonts/NOTICE</code>.</p>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

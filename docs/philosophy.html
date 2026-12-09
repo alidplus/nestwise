@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Defaults · Nestwise</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html">Example</a><a href="philosophy.html" aria-current="page">Defaults</a>
+      <a href="project.html">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Defaults</h1>
+      <p>Nestwise argues for a shape and writes it down. The stage in <code>BUSINESS.md</code> decides how much of that shape you build. The names below are the defaults. An ADR is how you leave them.</p>
+      <h2>Modular monolith</h2>
+      <p>One process, one database, bounded contexts as modules. A second deployable needs a real scaling, residency, or team boundary. “It is cleaner” is not that boundary.</p>
+      <h2>TypeORM when either would do</h2>
+      <p>PostgreSQL and TypeORM are the default persistence. Prisma or raw SQL is an ADR that says what TypeORM could not do. Repositories are per aggregate. There is no generic <code>BaseRepository&lt;T&gt;</code>. <code>synchronize: true</code> is for a disposable test database, not for the app.</p>
+      <h2>Calls before events, events before CQRS</h2>
+      <p>If this use case cannot commit without an answer, call the other context's application service and list it in <code>mayImport</code>. If the other context should react and this use case must still commit when that reaction fails, publish an event and write the ADR. Do not add <code>@nestjs/cqrs</code>, an event bus, or event sourcing because the framework has them.</p>
+      <h2>Stage changes the folders, not the rules</h2>
+      <p>MVP can be one folder per context: controller, service, repository, entity, DTOs. Growth and scale split domain, application, infrastructure, and presentation once there is more than one use case or a real port. Controllers still do not touch repositories. Entities still do not leave the process as HTTP bodies. Validation is on from the first endpoint.</p>
+      <h2>Tenancy</h2>
+      <p>The tenant comes from the authenticated membership. A body field named <code>tenantId</code> is a cross-tenant bug. A global <code>APP_GUARD</code> plus <code>@Public()</code> is the usual Nest shape. Set <code>globalAuthGuard</code> so the checker does not demand <code>@UseGuards</code> on every method.</p>
+      <h2>What the checker will not decide</h2>
+      <p>It cannot tell a good context map from a bad one. <code>critique</code> scores business fit. <code>audit</code> is the senior pass. <code>check</code> is the subset that is visible in syntax. A green check with an empty <code>BUSINESS.md</code> is not a design.</p>
+      <h2>Ports are tokens</h2>
+      <p>TypeScript interfaces are erased. Inject an external dependency with a token. Inject the application service as a class. Do not add barrel <code>index.ts</code> files that re-export the module graph.</p>
+    </main>
+  </div>
+</body>
+</html>

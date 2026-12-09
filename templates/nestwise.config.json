@@ -1,0 +1,6 @@
+{
+  "shared": ["src/shared", "src/config"],
+  "contexts": {},
+  "disabledRules": [],
+  "ignores": []
+}

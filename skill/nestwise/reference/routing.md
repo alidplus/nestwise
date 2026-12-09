@@ -1,0 +1,36 @@
+# Routing
+
+When the user invokes the skill with no command, show this menu and stop. Do not run a command for them.
+
+```text
+Nestwise
+
+Foundation
+  init      Interview and write BUSINESS.md, DOMAIN.md, ARCHITECTURE.md
+  shape     Business idea or feature → contexts, modules, phased roadmap
+
+Build
+  plan      Feature → a change plan that respects the architecture
+  scaffold  Generate a module, DTOs, and tests from that plan
+  decide    Write an ADR
+
+Review
+  critique  Score the architecture against the business
+  audit     P0–P3 technical findings
+
+Change
+  harden    Validation, authz, transactions, idempotency, errors
+  evolve    Business change → docs and a migration plan
+  extract   Reverse-engineer context files from a NestJS repo
+  document  Refresh ARCHITECTURE.md from the code
+
+Checker
+  check     npx nestwise check
+  hooks     on | off | status
+```
+
+Pick from what is already true:
+
+- No `BUSINESS.md`: offer `init`. If there is already a NestJS app, offer `extract` instead.
+- Context files exist and the user described a new capability: offer `shape` when the boundary is unclear, `plan` when it is clear.
+- The user pointed at existing code and asked if it is any good: `critique` for fit, `audit` for defects.

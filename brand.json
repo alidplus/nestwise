@@ -1,0 +1,8 @@
+{
+  "name": "Nestwise",
+  "package": "nestwise",
+  "command": "nestwise",
+  "slug": "nestwise",
+  "tagline": "The architecture vocabulary for your NestJS agent.",
+  "description": "Turn a business idea into a NestJS architecture, then keep every coding agent on that plan."
+}

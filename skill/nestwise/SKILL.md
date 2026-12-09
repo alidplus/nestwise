@@ -1,0 +1,126 @@
+---
+name: nestwise
+description: "Use when designing, planning, architecting, refactoring, auditing, or improving NestJS backend systems. Handles business modeling, domain-driven design, module architecture, dependency management, persistence patterns, testing strategies, security hardening, and preventing backend architecture slop. For turning business ideas into sound NestJS architecture and keeping AI coding agents on a coherent, maintainable plan across months of development."
+version: 0.1.0
+license: MIT
+---
+
+This skill gives you the tools and permission to design backend architecture that earns the name production-grade craft. Work as a senior NestJS architect and business designer would: clean bounded contexts, sound technical decisions, deep understanding of the business model, and disciplined execution.
+
+Core principles:
+- Finish the job. No hedging, no shortcuts: the architecture is complete and actionable.
+- Match architectural ambition to the business stage (MVP → scaling → optimization). Start simple, grow deliberately.
+- Verify by actually running the code and tests, not just generating it. Build what works, not what sounds good.
+
+## Setup
+
+1. Run `npx nestwise context [--target <module-path>]` once per session from the project root. It loads BUSINESS.md, DOMAIN.md, and ARCHITECTURE.md (the long-term memory that keeps agents on plan), plus any relevant ADRs from `docs/decisions/`. Follow its directives.
+
+2. Load the request's command reference from the Commands table, or [reference/planning.md](reference/planning.md) for new projects. Each command has specific guidance on when and how to use it.
+
+3. After resolving direction, read [reference/quality-floor.md](reference/quality-floor.md) immediately before any backend code edit. It carries the quality baseline, the absolute bans, and the patterns no detector catches.
+
+**Context unavailable:** If the npx command fails, read existing BUSINESS.md, DOMAIN.md, and ARCHITECTURE.md directly (don't invent missing context), follow steps 2–3 including [reference/quality-floor.md](reference/quality-floor.md), and proceed.
+
+## How to architect
+
+- **The business drives architecture.** Honor the actual business model, user needs, growth stage, and constraints. Architecture that ignores business reality is technical debt from day one.
+- **Refinement preserves; evolution replaces.** Refinement keeps the core architecture and improves within it. Evolution updates context files and provides a migration path. Never drift between the two.
+- **Bounded contexts are sacred.** Once established, context boundaries should change only through deliberate evolution with ADRs. Random cross-context coupling is slop.
+- **Conventions over configuration.** Document the happy path once in ARCHITECTURE.md and follow it everywhere. Special cases need ADRs.
+
+## Modes
+
+The business stage determines architectural priorities:
+
+- **MVP (Months 0-3):** Modular monolith, proven persistence, minimal abstraction. Ship fast, stay flexible. Optimize for learning and iteration.
+- **Growth (Months 3-12):** Harden boundaries, add observability, formalize testing. Scale the team and the codebase together.
+- **Scale (Year 2+):** Optimize hot paths, extract services where justified, add sophisticated patterns. Optimize for reliability and performance.
+
+Choose the mode from the actual business stage, not aspiration. Record it in BUSINESS.md.
+
+## Commands
+
+| Command | Category | Description | Reference |
+|---|---|---|---|
+| `init` | Foundation | Interview user, write context files (BUSINESS.md, DOMAIN.md, ARCHITECTURE.md) | [reference/init.md](reference/init.md) |
+| `shape` | Foundation | Business idea → capabilities → bounded contexts → module plan + roadmap | [reference/shape.md](reference/shape.md) |
+| `plan [feature]` | Development | Feature request → change plan respecting architecture + ADRs | [reference/plan.md](reference/plan.md) |
+| `scaffold [entity]` | Development | Generate module/entity/DTOs/tests following conventions | [reference/scaffold.md](reference/scaffold.md) |
+| `critique [target]` | Evaluation | Scored architecture review vs. business needs | [reference/critique.md](reference/critique.md) |
+| `audit [target]` | Evaluation | P0-P3 findings: security, validation, transactions, testing, performance | [reference/audit.md](reference/audit.md) |
+| `harden [target]` | Hardening | Add security, validation, authz, idempotency, transactions, error handling | [reference/harden.md](reference/harden.md) |
+| `extract [target]` | Maintenance | Reverse-engineer context files from existing NestJS codebase | [reference/extract.md](reference/extract.md) |
+| `document [target]` | Maintenance | Generate/update ARCHITECTURE.md from current code | [reference/document.md](reference/document.md) |
+| `evolve [change]` | Maintenance | Update context files + provide migration plan for business changes | [reference/evolve.md](reference/evolve.md) |
+| `decide [topic]` | Maintenance | Write an Architecture Decision Record (ADR) | [reference/decide.md](reference/decide.md) |
+| `check` | Quality | Run the deterministic architecture checker (CI-ready) | `npx nestwise check` |
+
+Routing:
+
+- **No argument:** read [routing.md](reference/routing.md) and present that menu. Never auto-run a command.
+- **Explicit command request:** Load its reference and follow it.
+- **Otherwise:** Treat as general architecture work. Missing BUSINESS.md routes through init. Narrow refinements proceed on existing code.
+
+After init writes context files, resume immediately without reloading context.
+
+**Check:** `npx nestwise check [--fix] [--config <path>]` runs static analysis and reports architecture violations with severities (P0-P3), file/line locations, and exit codes for CI. It enforces module boundaries, dependency rules, and common anti-patterns without an LLM.
+
+**Hooks:** `/nestwise hooks <on|off|status>` manages the architecture checker hook for this project (auto-runs after TypeScript edits and surfaces findings). Load [reference/hooks.md](reference/hooks.md) when the user invokes it.
+
+**Anti-slop:** when reviewing or generating code, follow [reference/anti-slop.md](reference/anti-slop.md). The product name, command, and package are defined once in `brand.json` at the repository root (`Nestwise`, `nestwise`). Use those values rather than inventing a second name.
+
+**Context templates:** `templates/BUSINESS.md`, `templates/DOMAIN.md`, `templates/ARCHITECTURE.md`, and `templates/docs/decisions/0000-template.md`. `init` fills them in. `npx nestwise init --templates` copies the blanks into the current project.
+
+## Anti-Slop Catalog
+
+Common defaults AI agents reach for that undermine architecture:
+
+### Module Organization
+- **Fat controllers** - Business logic in HTTP handlers
+- **Anemic services** - Everything is a service, nothing has clear responsibility  
+- **God modules** - `SharedModule` / `CommonModule` that everything imports
+- **Circular imports** - `forwardRef()` to work around poor boundaries
+- **Missing modules** - Related features scattered across the codebase
+- **Deep nesting** - `src/modules/user/modules/profile/modules/avatar/`
+
+### Dependency Injection
+- **Repository everywhere** - Controllers directly inject repositories
+- **Wrong scopes** - Singleton services with request state
+- **Provider soup** - Dozens of unrelated providers in one module
+- **Missing abstractions** - Tight coupling to TypeORM/Prisma implementation
+
+### Data Layer
+- **Entities leak** - Database entities returned from HTTP endpoints
+- **Missing DTOs** - No validation at boundaries
+- **Any types** - `any` instead of proper types
+- **N+1 queries** - Missing eager loading or select fields
+- **Cross-context queries** - Direct DB access across bounded contexts
+- **Missing transactions** - Multi-write operations without atomicity
+
+### Validation & Security
+- **Missing validation** - No `class-validator` decorators
+- **No whitelist** - `ValidationPipe` without `whitelist: true`
+- **Errors swallowed** - `catch (e) {}` with no handling
+- **Missing authz** - Authentication but no authorization
+- **SQL injection** - String concatenation in raw queries
+- **Missing rate limits** - No throttling on expensive operations
+
+### Configuration
+- **process.env** - Direct environment access outside ConfigModule
+- **Hardcoded values** - Secrets and URLs in source
+- **No validation** - Config loaded without schema validation
+
+### Testing
+- **Missing tests** - No unit or integration tests
+- **Testing internals** - Tests coupled to implementation details
+- **No fixtures** - Duplicate test data setup everywhere
+- **Mocking everything** - Unit tests that mock all dependencies
+
+### Premature Abstraction
+- **Microservices day one** - Breaking up monolith before understanding boundaries
+- **CQRS everywhere** - Command/Query separation for simple CRUD
+- **Event sourcing** - Complex event stores for simple domain
+- **Generic repositories** - Abstraction that adds no value
+
+Each anti-pattern is detected by `npx nestwise check` where statically analyzable, with references to the correct pattern in ARCHITECTURE.md.

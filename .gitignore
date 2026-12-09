@@ -1,0 +1,31 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Build outputs
+checker/dist/
+cli/dist/
+site/dist/
+site/.vite/
+
+# Runtime state
+.nestwise/cache/
+.nestwise/runtime/
+.nestwise/*.png
+.nestwise/questions/
+
+# Keep shared artifacts
+!.nestwise/config.json
+!.nestwise/decisions/
+
+# Tests
+coverage/
+*.test.js
+*.spec.js
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

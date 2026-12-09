@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project · Nestwise</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><a class="word" href="index.html">Nestwise</a></header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a><a href="install.html">Install</a><a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a><a href="checker.html">Checker</a><a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a><a href="example.html">Example</a><a href="philosophy.html">Defaults</a>
+      <a href="project.html" aria-current="page">Project</a><a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Project</h1>
+      <h2 id="rename">Renaming</h2>
+      <p><code>brand.json</code> is the only rename point. The installer, the CLI name, and the skill folder read it. Do not hard-code a second product name in the playbooks.</p>
+      <pre><code>{
+  "name": "Nestwise",
+  "package": "nestwise",
+  "command": "nestwise",
+  "slug": "nestwise",
+  "tagline": "The architecture vocabulary for your NestJS agent.",
+  "description": "Turn a business idea into a NestJS architecture, then keep every coding agent on that plan."
+}</code></pre>
+      <p>Change <code>slug</code> and the installed directory follows. Rebuild after edits. The published package name is <code>package</code>.</p>
+
+      <h2 id="structure">Layout</h2>
+      <pre><code>brand.json                 rename point
+skill/nestwise/            skill source of truth
+skills/nestwise            symlink for skills.sh and the Claude plugin
+.claude-plugin/            marketplace and plugin manifests
+checker/src                CLI and rules
+checker/test               vitest
+templates/                 blank context files
+examples/atelier           worked NestJS app
+examples/github            workflow you copy into an app
+docs/                      this site, served by GitHub Pages
+agent-setup.md             paste-in prompt</code></pre>
+      <p>Harness folders (<code>.cursor/skills</code>, <code>.claude/skills</code>, and the rest) are install output. They are not committed in this repo.</p>
+
+      <h2 id="develop">Development</h2>
+      <p>Node 18 or newer. The CI job uses Node 22.</p>
+      <pre><code>npm install
+npm run build          # tsc to checker/dist, chmod the bin
+npm test               # vitest, including the Atelier check
+npm run check          # tsc --noEmit
+node checker/dist/cli.js check examples/atelier
+npm pack               # prepack builds; npx can run the tarball</code></pre>
+      <p>The <code>bin</code> field is <code>checker/dist/cli.js</code>. The published <code>files</code> list is the dist, <code>skill/</code>, <code>templates/</code>, <code>brand.json</code>, the README, and the license. Tests import TypeScript directly and do not need a build.</p>
+      <p>Add a rule under <code>checker/src/rules</code>, register it in <code>rules/index.ts</code>, and cover the flagged and the clean case in <code>checker/test/rules.test.ts</code>. Keep the catalogue between 15 and 25 rules. If a pattern is only visible by reading the business, it belongs in <code>audit</code>, not in the AST.</p>
+    </main>
+  </div>
+</body>
+</html>

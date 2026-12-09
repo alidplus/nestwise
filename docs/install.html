@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install · Nestwise</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="word" href="index.html">Nestwise</a>
+    <nav aria-label="Primary"><a href="commands.html">Commands</a><a href="checker.html">Checker</a><a href="https://github.com/alidplus/nestwise">GitHub</a></nav>
+  </header>
+  <div class="doc">
+    <nav class="sidenav" aria-label="Documentation">
+      <a href="index.html">Overview</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="commands.html">Commands</a>
+      <a href="context.html">Context files</a>
+      <a href="checker.html">Checker</a>
+      <a href="hooks.html">Hooks</a>
+      <a href="ci.html">CI</a>
+      <a href="example.html">Example</a>
+      <a href="philosophy.html">Defaults</a>
+      <a href="project.html">Project</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <main id="content">
+      <h1>Install</h1>
+      <p>The skill text lives in <code>skill/nestwise/</code>. Installing copies that folder into the tool you use. Do not edit the copy by hand. Change the source, then run <code>nestwise update</code>.</p>
+
+      <h2 id="npx">npx installer</h2>
+      <p>From the NestJS project you want the agent to respect:</p>
+      <pre><code>npx nestwise install</code></pre>
+      <p>It detects tool directories (<code>.cursor</code>, <code>.claude</code>, <code>.agents</code>, <code>.codex</code>, <code>.github</code>, <code>.gemini</code>, <code>.opencode</code>, <code>.grok</code>) and copies the skill into each one it finds. If none are present it installs for Cursor and Claude Code. It also writes hook manifests unless you pass <code>--no-hooks</code>.</p>
+      <pre><code>npx nestwise install --providers cursor,claude --scope project
+npx nestwise install --providers codex --scope global
+npx nestwise update
+npx nestwise hooks status</code></pre>
+      <p><code>--scope global</code> requires <code>--providers</code>. Hooks are always project-local. After install, reload the tool and run <code>/nestwise init</code>.</p>
+      <p>Until the package is on npm, clone the repo, <code>npm install</code>, <code>npm run build</code>, and run <code>node checker/dist/cli.js</code>. A packed tarball works the same way: <code>npm pack</code> then <code>npx --package ./nestwise-0.1.0.tgz nestwise check</code>.</p>
+
+      <h2>Where each tool reads the skill</h2>
+      <table>
+        <thead><tr><th>Tool</th><th>Project skill</th><th>Global skill</th><th>Hook file</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td><code>.claude/skills/nestwise</code></td><td><code>~/.claude/skills/nestwise</code></td><td><code>.claude/settings.local.json</code></td></tr>
+          <tr><td>Cursor</td><td><code>.cursor/skills/nestwise</code></td><td><code>~/.cursor/skills/nestwise</code></td><td><code>.cursor/hooks.json</code></td></tr>
+          <tr><td>Codex CLI</td><td><code>.agents/skills/nestwise</code></td><td><code>~/.agents/skills/nestwise</code></td><td><code>.codex/hooks.json</code></td></tr>
+          <tr><td>GitHub Copilot</td><td><code>.github/skills/nestwise</code></td><td><code>~/.copilot/skills/nestwise</code></td><td><code>.github/hooks/nestwise.json</code></td></tr>
+          <tr><td>Gemini CLI</td><td><code>.gemini/skills/nestwise</code></td><td><code>~/.gemini/skills/nestwise</code></td><td><code>.gemini/settings.json</code></td></tr>
+          <tr><td>OpenCode</td><td><code>.opencode/skills/nestwise</code></td><td><code>~/.config/opencode/skills/nestwise</code></td><td><code>.opencode/commands/nestwise.md</code></td></tr>
+          <tr><td>Grok Build</td><td><code>.grok/skills/nestwise</code></td><td><code>~/.grok/skills/nestwise</code></td><td><code>.grok/hooks/nestwise.json</code></td></tr>
+        </tbody>
+      </table>
+      <p>Codex may ask you to approve the project hook. Grok Build runs it after hooks are trusted. Cursor needs hooks enabled in settings. OpenCode gets a command file rather than a hook manifest.</p>
+
+      <h2 id="skills-sh">skills.sh</h2>
+      <p>The <a href="https://www.skills.sh/docs/cli">skills CLI</a> discovers <code>skills/&lt;name&gt;/SKILL.md</code>. This repo links <code>skills/nestwise</code> at <code>skill/nestwise</code> so the two stay one text.</p>
+      <pre><code>npx skills add alidplus/nestwise --skill nestwise -a cursor -y
+npx skills add alidplus/nestwise --skill nestwise -a claude-code -y</code></pre>
+      <p>That installs the playbooks. It does not install the checker binary or the hook. Run <code>npx nestwise install</code> as well when you want <code>nestwise check</code> on edit.</p>
+
+      <h2 id="claude">Claude plugin marketplace</h2>
+      <p>This repository is a marketplace. <code>.claude-plugin/marketplace.json</code> points at the plugin root, and <code>.claude-plugin/plugin.json</code> is the manifest. The skill is <code>skills/nestwise/SKILL.md</code>.</p>
+      <pre><code>claude plugin marketplace add alidplus/nestwise
+claude plugin install nestwise@nestwise</code></pre>
+      <p>In a Claude Code session the same steps are <code>/plugin marketplace add alidplus/nestwise</code> and <code>/plugin install nestwise@nestwise</code>.</p>
+
+      <h2 id="prompt">Paste-in prompt</h2>
+      <p>If you cannot install a skill, paste <a href="https://github.com/alidplus/nestwise/blob/main/agent-setup.md">agent-setup.md</a> into the agent. It tells the agent to read the context files, follow the quality floor, and run the checker. It is a fallback, not a substitute for the installed skill.</p>
+    </main>
+  </div>
+  <script src="site.js"></script>
+</body>
+</html>

@@ -54,13 +54,14 @@ Choose the mode from the actual business stage, not aspiration. Record it in BUS
 | `document [target]` | Maintenance | Generate/update ARCHITECTURE.md from current code | [reference/document.md](reference/document.md) |
 | `evolve [change]` | Maintenance | Update context files + provide migration plan for business changes | [reference/evolve.md](reference/evolve.md) |
 | `decide [topic]` | Maintenance | Write an Architecture Decision Record (ADR) | [reference/decide.md](reference/decide.md) |
+| `how [question]` | Learning | Answer from this project's context. Do not edit code or context files | [reference/how.md](reference/how.md) |
 | `check` | Quality | Run the deterministic architecture checker (CI-ready) | `npx nestwise check` |
 
 Routing:
 
 - **No argument:** read [routing.md](reference/routing.md) and present that menu. Never auto-run a command.
-- **Explicit command request:** Load its reference and follow it.
-- **Otherwise:** Treat as general architecture work. Missing BUSINESS.md routes through init. Narrow refinements proceed on existing code.
+- **Explicit command request:** Load its reference and follow it. `how` is one of those commands: load [reference/how.md](reference/how.md), answer from the context files, and do not edit anything.
+- **Otherwise:** Treat as general architecture work. Missing BUSINESS.md routes through init. Narrow refinements proceed on existing code. A question whose first word is not `how` is this case, not the teaching command.
 
 After init writes context files, resume immediately without reloading context.
 

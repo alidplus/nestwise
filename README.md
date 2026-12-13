@@ -29,14 +29,228 @@ Then, in the agent, `/nestwise shape` fills the business into bounded contexts. 
 
 | Command | Does |
 |---|---|
-| `/nestwise init` | Interview and write `BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`. |
-| `/nestwise shape` | Idea to contexts, modules, and a phased roadmap. |
-| `/nestwise plan` | A feature change that stays inside the architecture. |
-| `/nestwise scaffold` | Module, DTOs, repository, controller, and an invariant test. |
-| `npx nestwise check` | AST rules. Exit 2 when CI should fail. |
-| `npx nestwise hooks on` | Print the same findings after edits. The hook exits 0. |
+| `/nestwise` | Show the menu and stop. Does not pick a command for you. |
+| `/nestwise init` | Interview, then write `BUSINESS.md`, `DOMAIN.md`, and `ARCHITECTURE.md`. |
+| `/nestwise shape` | A business idea or fuzzy feature becomes capabilities, bounded contexts, modules, and a phased roadmap. |
+| `/nestwise plan` | A feature that already has a home becomes a change plan. No code in this command. |
+| `/nestwise scaffold` | Generate the module, DTOs, repository, controller, and an invariant test from that plan. |
+| `/nestwise decide` | Write an ADR for a real choice. Prefer the simpler tool unless a constraint says otherwise. |
+| `/nestwise critique` | Score the architecture against the business. Does not rewrite code. |
+| `/nestwise audit` | P0–P3 technical findings. A superset of the checker. |
+| `/nestwise harden` | Add validation, authz, transactions, idempotency, and error mapping. Not a redesign. |
+| `/nestwise evolve` | A business change becomes updated context files and a migration plan. |
+| `/nestwise extract` | Reverse-engineer the three context files from an existing NestJS repo. |
+| `/nestwise document` | Refresh `ARCHITECTURE.md` from the current modules. |
+| `/nestwise how` | Answer a question for this project. Does not edit code or context files. |
+| `/nestwise check` | Same as `npx nestwise check`. AST rules. Exit 2 when CI should fail. |
+| `/nestwise hooks` | `on`, `off`, or `status`. Findings after edits. The hook exits 0. |
+| `npx nestwise install` | Copy the skill into the tools it finds and wire hooks. |
+| `npx nestwise update` | Re-copy the skill into tools that already have it. Does not refresh hooks. |
+| `npx nestwise init --templates` | Copy the blank context files. The interview still happens in `/nestwise init`. |
 
-Every command, with inputs and examples: [Commands](https://alidplus.github.io/nestwise/commands.html).
+Only the first word after `/nestwise` is the command. `how` is one of those words, so `/nestwise how should I ask nestwise to add swagger?` is the teaching command, not free text. After `hooks`, `on`, `off`, and `status` are reserved. Every other word is free text for that command. If the first word is not a command, the agent treats the request as general architecture work and routes through `init` when `BUSINESS.md` is missing.
+
+The examples below are one product: a multi-tenant app where shops book barbers, services, and deposits, and two clients cannot hold the same barber at once. Checker flags, hooks, and the CLI are on the [Commands](https://alidplus.github.io/nestwise/commands.html) page.
+
+### shape
+
+Takes a business idea or a fuzzy feature and writes capabilities, bounded contexts, a module plan, and a roadmap from MVP to scale. It asks before any code. The default is a modular monolith, not CQRS folders.
+
+```
+/nestwise shape
+Multi-tenant booking for independent barbershops. A shop has barbers and services. A client books a slot and pays a deposit. Two clients must not hold the same barber at the same time.
+```
+
+```
+/nestwise shape
+Add a walk-in queue for shops that already take appointments.
+```
+
+```
+/nestwise shape
+Shops want to sell gift cards that any barber in that shop can redeem.
+```
+
+### plan
+
+Turns a feature that already has an owning context into a change plan: files to add or edit, the transaction, the tests, and whether an ADR is required. It stops and asks before scaffolding.
+
+```
+/nestwise plan
+Let a client reschedule a booking inside the same shop without losing the deposit.
+```
+
+```
+/nestwise plan
+Record a no-show and keep the deposit when the client misses the slot.
+```
+
+```
+/nestwise plan
+A barber marks the service complete and the booking closes.
+```
+
+### scaffold
+
+Generates the module, domain type, application service, request and response DTOs, repository, controller, and a unit test that fails when the invariant is removed. Then it runs `npx nestwise check` and fixes P0 and P1.
+
+```
+/nestwise scaffold
+Booking in the bookings context. A barber cannot have two bookings that overlap.
+```
+
+```
+/nestwise scaffold
+Deposit on a booking. Copy the amount from the service price at the time of booking.
+```
+
+```
+/nestwise scaffold
+Service in the catalog context, with name, duration, and price in cents.
+```
+
+### decide
+
+Writes `docs/decisions/NNNN-title.md`: the force that requires a choice, the decision, and the consequences. TypeORM over Prisma, a modular monolith over a service, and CRUD over CQRS, unless a real constraint says otherwise.
+
+```
+/nestwise decide
+CQRS for the shop calendar only. The day view is a read model. Writes stay on Booking.
+```
+
+```
+/nestwise decide
+JWT access tokens versus server-side sessions for shop staff.
+```
+
+```
+/nestwise decide
+Prisma instead of TypeORM for the booking service.
+```
+
+### critique
+
+Scores the architecture against the business, eight dimensions from 0 to 5, then a score out of 100. It names what to keep, at most three changes, and what not to build yet. It does not rewrite code.
+
+```
+/nestwise critique
+```
+
+```
+/nestwise critique bookings
+```
+
+```
+/nestwise critique
+Does the module map still match shops that take deposits and sell gift cards?
+```
+
+### audit
+
+A P0–P3 review of security, validation, transactions, tenancy, and tests. It includes defects the checker cannot see, such as an authorization check that forgot the shop.
+
+```
+/nestwise audit
+```
+
+```
+/nestwise audit src/bookings
+```
+
+```
+/nestwise audit
+The deposit webhook and the booking overlap check.
+```
+
+### harden
+
+Walks one write from the HTTP boundary to the database and adds the missing validation, authorization, idempotency, transaction, rate limit, and error mapping. It stays inside the current design.
+
+```
+/nestwise harden src/bookings
+```
+
+```
+/nestwise harden
+The deposit capture webhook. Clients retry it.
+```
+
+```
+/nestwise harden
+POST /bookings, including the no-double-booking rule.
+```
+
+### evolve
+
+Updates the context files for a business change and writes the migration plan before any code. A new service, a new database, or CQRS goes through `decide`.
+
+```
+/nestwise evolve
+Deposits move from a flat fee to 20% of the service price.
+```
+
+```
+/nestwise evolve
+Shops can charge in more than one currency.
+```
+
+```
+/nestwise evolve
+We are leaving MVP. Several shops are live and the calendar is the hot path.
+```
+
+### extract
+
+Reads an existing NestJS repo and drafts `BUSINESS.md`, `DOMAIN.md`, and `ARCHITECTURE.md` from the code, including a drift section. Use this instead of `init` when the app already exists and the code is the source of truth.
+
+```
+/nestwise extract
+```
+
+```
+/nestwise extract src
+```
+
+```
+/nestwise extract
+This repo already has NestJS modules for shops and bookings and no BUSINESS.md.
+```
+
+### document
+
+Refreshes `ARCHITECTURE.md` and the allowed-import config from the current modules so the next session is not following a stale map. It does not invent a business model and it does not refactor.
+
+```
+/nestwise document
+```
+
+```
+/nestwise document src/bookings
+```
+
+```
+/nestwise document
+The module map is stale after the gift-card context landed.
+```
+
+### how
+
+Answers a how-to question from this project's context files, ADRs, and Nestwise rules, then names the next command. It explains the idea briefly and does not edit code or context files. If the question needs an ADR or contradicts one, it says so instead of approving the change.
+
+```
+/nestwise how
+How should I ask Nestwise to add Swagger for the booking API?
+```
+
+```
+/nestwise how
+How do I add CQRS to bookings?
+```
+
+```
+/nestwise how
+How should a booking talk to billing?
+```
 
 Context files and their fields: [Context](https://alidplus.github.io/nestwise/context.html).
 Each checker rule: [Checker](https://alidplus.github.io/nestwise/checker.html).

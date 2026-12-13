@@ -19,6 +19,7 @@
     <main id="content">
       <h1>Checker</h1>
       <p>The checker is AST-only (ts-morph). It reads decorators and type-node text. It does not need <code>@nestjs/*</code> installed, and it does not follow types through <code>node_modules</code>. Specs and tests are skipped. A clean run is not a design review. Use <a href="commands.html">audit</a> and <a href="commands.html">critique</a> for that.</p>
+      <p>Layout rules run for every context when the config has a <code>subdomains</code> key, whether or not a context lists the <code>ddd</code> preset. A config without that key is the pre-layout format: those rules are skipped and <code>check</code> prints an info note. The note is not a finding and does not change the exit code. <code>examples/atelier</code> has no <code>subdomains</code> key, so it stays on that format until the example is rebuilt. An empty <code>subdomains</code> object opts in.</p>
       <p><code>npx nestwise check --list-rules</code> prints the catalogue. Exit codes, waivers, and config are below the rules.</p>
       <ul class="toc">
         <li><a href="#sql-injection">sql-injection</a></li>
@@ -42,6 +43,17 @@
         <li><a href="#n1-query">n1-query</a></li>
         <li><a href="#any-type">any-type</a></li>
         <li><a href="#console-log">console-log</a></li>
+        <li><a href="#src-layout">src-layout</a></li>
+        <li><a href="#layer-direction">layer-direction</a></li>
+        <li><a href="#orm-entity-leak">orm-entity-leak</a></li>
+        <li><a href="#file-role-placement">file-role-placement</a></li>
+        <li><a href="#context-public-api">context-public-api</a></li>
+        <li><a href="#folder-size">folder-size</a></li>
+        <li><a href="#barrel-file">barrel-file</a></li>
+        <li><a href="#shared-kernel-purity">shared-kernel-purity</a></li>
+        <li><a href="#platform-domain-free">platform-domain-free</a></li>
+        <li><a href="#generic-depends-on-core">generic-depends-on-core</a></li>
+        <li><a href="#subdomain-unclassified">subdomain-unclassified</a></li>
       </ul>
 
       <article class="rule" id="sql-injection">
@@ -325,6 +337,120 @@ login(@Body() dto: LoginDto) {
         </div>
       </article>
 
+      <article class="rule" id="src-layout">
+        <header><h2>src-layout</h2><span class="sev p2">P2</span></header>
+        <p>Runs only when <code>subdomains</code> is present. A top-level <code>src/</code> entry must be a declared subdomain, <code>platform/</code>, <code>shared-kernel/</code>, <code>main.ts</code>, or <code>app.module.ts</code>. A context path must be nested inside its subdomain (<code>src/&lt;subdomain&gt;/&lt;context&gt;</code>), even when that subdomain has one context. A file sitting directly in the subdomain folder is loose.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>src/billing/invoice.ts
+contexts.billing.path = "src/billing"</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>src/billing/billing/domain/invoice.ts
+contexts.billing.path = "src/billing/billing"</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="layer-direction">
+        <header><h2>layer-direction</h2><span class="sev p1">P1</span></header>
+        <p>Domain does not import application, infrastructure, presentation, <code>@nestjs/*</code>, TypeORM, or a validation library (<code>class-validator</code>, <code>class-transformer</code>, <code>zod</code>, <code>joi</code>, <code>yup</code>). Application does not import infrastructure or presentation. Presentation does not import infrastructure. The <code>ddd</code> preset is not required.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// domain/invoice.ts
+import { Injectable } from '@nestjs/common';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// domain/invoice.ts
+import { Money } from './money';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="orm-entity-leak">
+        <header><h2>orm-entity-leak</h2><span class="sev p1">P1</span></header>
+        <p>A TypeORM <code>@Entity</code> class is defined or imported only under <code>infrastructure/persistence/</code> or <code>platform/database/</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// domain/invoice.ts
+@Entity()
+export class InvoiceOrmEntity {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// infrastructure/persistence/invoice.orm-entity.ts
+@Entity()
+export class InvoiceOrmEntity {}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="file-role-placement">
+        <header><h2>file-role-placement</h2><span class="sev p2">P2</span></header>
+        <p>A role suffix belongs in its layer. <code>.controller.ts</code> is presentation. <code>.orm-entity.ts</code> is infrastructure (or <code>platform/database/</code>). <code>.use-case.ts</code> and <code>.port.ts</code> are application. <code>.adapter.ts</code>, <code>.mapper.ts</code>, and <code>typeorm-*.repository.ts</code> are infrastructure. <code>.policy.ts</code> and <code>.specification.ts</code> are domain.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>domain/invoice.controller.ts</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>presentation/billing.controller.ts</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="context-public-api">
+        <header><h2>context-public-api</h2><span class="sev p1">P1</span></header>
+        <p>A cross-context import that <code>mayImport</code> or <code>dependsOn</code> allows must go through that context's <code>public-api.ts</code> (<code>layout.publicApiFile</code>). A deep import of a context the boundary does not allow stays on <code>cross-context-import</code> only. <code>separate-ways</code> does not become an allowed import.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>import { Open } from '../../../tenancy/tenancy/application/open';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>import { Open } from '../../../tenancy/tenancy/public-api';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="folder-size">
+        <header><h2>folder-size</h2><span class="sev p3">P3</span></header>
+        <p>A folder with more than <code>layout.maxFilesPerFolder</code> files (default 12). Specs and tests are not counted. The finding says to split by aggregate or use case.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>application/ has 13 files</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>application/issue-invoice/issue-invoice.use-case.ts</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="barrel-file">
+        <header><h2>barrel-file</h2><span class="sev p3">P3</span></header>
+        <p>Any <code>index.ts</code> under <code>src/</code>. The only cross-context entry is <code>public-api.ts</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>src/billing/billing/index.ts</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>src/billing/billing/public-api.ts</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="shared-kernel-purity">
+        <header><h2>shared-kernel-purity</h2><span class="sev p1">P1</span></header>
+        <p><code>shared-kernel/</code> (or <code>layout.sharedKernel</code>) does not import a subdomain, <code>platform/</code>, Nest, or an ORM. More than 10 files is also this rule.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// shared-kernel/actor.ts
+import { Injectable } from '@nestjs/common';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// shared-kernel/actor.ts
+import { Id } from './id';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="platform-domain-free">
+        <header><h2>platform-domain-free</h2><span class="sev p1">P1</span></header>
+        <p><code>platform/</code> does not import subdomain code. Path comes from <code>layout.platform</code>, default <code>src/platform</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// platform/http/filter.ts
+import { Issue } from '../../billing/billing/public-api';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// platform/http/filter.ts
+import { pipe } from './pipe';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="generic-depends-on-core">
+        <header><h2>generic-depends-on-core</h2><span class="sev p1">P1</span></header>
+        <p>A generic subdomain does not import a core or supporting subdomain. Core may import supporting. Generic may import another generic. Types come from <code>subdomains</code>, not from folder names.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// identity (generic) imports billing (core)
+import { Issue } from '../../../billing/billing/public-api';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// billing (core) imports tenancy (supporting)
+import { Open } from '../../../tenancy/tenancy/public-api';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="subdomain-unclassified">
+        <header><h2>subdomain-unclassified</h2><span class="sev p2">P2</span></header>
+        <p>A context with no <code>subdomain</code>, a subdomain name that is not in <code>subdomains</code>, or a subdomain whose <code>type</code> is not <code>core</code>, <code>supporting</code>, or <code>generic</code>. Skipped with the other layout rules when <code>subdomains</code> is absent.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>"billing": { "path": "src/billing/billing" }</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>"subdomains": { "billing": { "type": "core", "path": "src/billing" } },
+"billing": { "subdomain": "billing", "path": "src/billing/billing" }</code></pre></div>
+        </div>
+      </article>
+
       <h2 id="waivers">Waivers</h2>
       <p>Prefer a fix. A waiver without a reason becomes the next agent's default.</p>
       <pre><code>// nestwise-disable-next-line client-tenant-id
@@ -337,7 +463,7 @@ login(@Body() dto: LoginDto) {
       <table>
         <thead><tr><th>Code</th><th>When</th></tr></thead>
         <tbody>
-          <tr><td>0</td><td><code>check</code> found nothing, or <code>--list-rules</code> ran.</td></tr>
+          <tr><td>0</td><td><code>check</code> found nothing, or <code>--list-rules</code> ran. An info note, including the pre-layout skip, is not a finding.</td></tr>
           <tr><td>2</td><td><code>check</code> found one or more findings. CI should fail.</td></tr>
           <tr><td>1</td><td>The CLI threw (bad arguments, missing skill source on install).</td></tr>
           <tr><td>0, always</td><td>The hook launcher. Findings go to stdout. A checker bug must not fail the edit.</td></tr>
@@ -345,7 +471,7 @@ login(@Body() dto: LoginDto) {
       </table>
 
       <h2 id="github">GitHub output</h2>
-      <p><code>--github</code> prints annotations. P0 and P1 are <code>error</code>. P2 and P3 are <code>warning</code>. The workflow is on the <a href="ci.html">CI page</a>.</p>
+      <p><code>--github</code> prints annotations. P0 and P1 are <code>error</code>. P2 and P3 are <code>warning</code>. Info notes are <code>::notice</code>, which does not fail the job. The workflow is on the <a href="ci.html">CI page</a>.</p>
     </main>
   </div>
 </body>

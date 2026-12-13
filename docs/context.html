@@ -88,7 +88,7 @@
 
       <h2 id="config">nestwise.config.json</h2>
       <p>The checker loads the first of: <code>--config</code>, <code>nestwise.config.json</code>, <code>.nestwise/config.json</code>, a <code>```nestwise</code> fence in <code>ARCHITECTURE.md</code>, then <code>package.json</code> <code>"nestwise"</code>.</p>
-      <p>Schema v2 adds <code>layout</code>, <code>subdomains</code>, <code>presets</code>, <code>aggregates</code>, <code>dependsOn</code>, and <code>glossary</code>. A file that only has <code>contexts</code>, <code>mayImport</code>, and <code>shared</code> still loads. A <code>dependsOn</code> entry other than <code>separate-ways</code> is also an allowed import for <code>cross-context-import</code>. Presets, aggregate cards, and which layer a relationship may use are stored and not enforced yet.</p>
+      <p>Schema v2 adds <code>layout</code>, <code>subdomains</code>, <code>presets</code>, <code>aggregates</code>, <code>dependsOn</code>, and <code>glossary</code>. A file that only has <code>contexts</code>, <code>mayImport</code>, and <code>shared</code> still loads. A <code>dependsOn</code> entry other than <code>separate-ways</code> is also an allowed import for <code>cross-context-import</code>. When <code>subdomains</code> is present, layout rules run for every context. A missing <code>subdomains</code> key skips them and prints an info note that is not a finding. An allowed cross-context import must go through <code>public-api.ts</code>. Presets, aggregate cards, and which layer a relationship may use are stored and not enforced yet.</p>
       <pre><code>{
   "layout": {
     "platform": "src/platform",

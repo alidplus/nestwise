@@ -71,7 +71,8 @@ npx nestwise hooks status
 npx nestwise hooks off</code></pre>
 
       <h2>Agent commands</h2>
-      <p>Invoke them as <code>/nestwise &lt;command&gt;</code> after the skill is installed. Each reference says when to load <code>quality-floor.md</code>.</p>
+      <p>Invoke them as <code>/nestwise &lt;command&gt;</code> after the skill is installed. Each reference says when to load <code>quality-floor.md</code>. Only the first word is the command. After <code>hooks</code>, <code>on</code>, <code>off</code>, and <code>status</code> are reserved. Every other word is free text. If the first word is not a command, the agent treats the request as general architecture work and routes through <code>init</code> when <code>BUSINESS.md</code> is missing.</p>
+      <p>The examples are one product: shops, barbers, services, bookings, and deposits, with no double-booking.</p>
 
       <h3>init</h3>
       <p>Interview for the business model, tenancy, stage, persistence, and non-goals. Writes <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, and <code>ARCHITECTURE.md</code>. Default persistence is PostgreSQL with TypeORM unless an ADR says otherwise. Does not invent a business the user did not state.</p>
@@ -80,45 +81,83 @@ npx nestwise hooks off</code></pre>
       <h3>shape</h3>
       <p>Input: a business idea or a fuzzy feature. Output: capabilities, bounded contexts, a module plan (not CQRS folders), how contexts talk (in-process call by default), a phased roadmap whose first phase still validates input, and the ADRs that are actually needed. Asks before coding.</p>
       <pre><code>/nestwise shape
-Multi-tenant invoicing for accounting firms.</code></pre>
+Multi-tenant booking for independent barbershops. A shop has barbers and services. A client books a slot and pays a deposit. Two clients must not hold the same barber at the same time.</code></pre>
+      <pre><code>/nestwise shape
+Add a walk-in queue for shops that already take appointments.</code></pre>
+      <pre><code>/nestwise shape
+Shops want to sell gift cards that any barber in that shop can redeem.</code></pre>
 
       <h3>plan</h3>
       <p>Input: a feature that already has a context. Output: files to add or change, which <code>mayImport</code> edges are used, and what must not be introduced. Respects ADRs.</p>
       <pre><code>/nestwise plan
-Add a credit note to an invoice in billing.</code></pre>
+Let a client reschedule a booking inside the same shop without losing the deposit.</code></pre>
+      <pre><code>/nestwise plan
+Record a no-show and keep the deposit when the client misses the slot.</code></pre>
+      <pre><code>/nestwise plan
+A barber marks the service complete and the booking closes.</code></pre>
 
       <h3>scaffold</h3>
       <p>Input: an entity or use case named by <code>plan</code>. Output: module, domain type, application service, request DTO with validators, response DTO, repository, controller, and a unit test that fails when the invariant is removed. Then run <code>npx nestwise check</code> and fix P0 and P1.</p>
-      <pre><code>/nestwise scaffold credit note in billing</code></pre>
+      <pre><code>/nestwise scaffold
+Booking in the bookings context. A barber cannot have two bookings that overlap.</code></pre>
+      <pre><code>/nestwise scaffold
+Deposit on a booking. Copy the amount from the service price at the time of booking.</code></pre>
+      <pre><code>/nestwise scaffold
+Service in the catalog context, with name, duration, and price in cents.</code></pre>
 
       <h3>critique</h3>
       <p>Score the architecture against the business: stage fit, context boundaries, and whether CQRS or microservices showed up without an ADR. This is not the lint pass.</p>
-      <pre><code>/nestwise critique billing</code></pre>
+      <pre><code>/nestwise critique</code></pre>
+      <pre><code>/nestwise critique bookings</code></pre>
+      <pre><code>/nestwise critique
+Does the module map still match shops that take deposits and sell gift cards?</code></pre>
 
       <h3>audit</h3>
       <p>P0–P3 technical review: security, validation, transactions, tenancy, errors, tests. Superset of <code>check</code>. Includes things the AST cannot see, such as authorization that forgot the tenant predicate.</p>
-      <pre><code>/nestwise audit src/billing</code></pre>
+      <pre><code>/nestwise audit</code></pre>
+      <pre><code>/nestwise audit src/bookings</code></pre>
+      <pre><code>/nestwise audit
+The deposit webhook and the booking overlap check.</code></pre>
 
       <h3>harden</h3>
       <p>Add the missing guards, DTO decorators, transactions, idempotency, and error mapping on a target that already has a shape. Does not redesign the contexts.</p>
-      <pre><code>/nestwise harden src/billing</code></pre>
+      <pre><code>/nestwise harden src/bookings</code></pre>
+      <pre><code>/nestwise harden
+The deposit capture webhook. Clients retry it.</code></pre>
+      <pre><code>/nestwise harden
+POST /bookings, including the no-double-booking rule.</code></pre>
 
       <h3>extract</h3>
       <p>Read an existing NestJS repo and write the three context files from the code, including drift. Use this instead of <code>init</code> when the app already exists.</p>
       <pre><code>/nestwise extract</code></pre>
+      <pre><code>/nestwise extract src</code></pre>
+      <pre><code>/nestwise extract
+This repo already has NestJS modules for shops and bookings and no BUSINESS.md.</code></pre>
 
       <h3>document</h3>
       <p>Refresh <code>ARCHITECTURE.md</code> from the current modules. Does not invent a business model.</p>
       <pre><code>/nestwise document</code></pre>
+      <pre><code>/nestwise document src/bookings</code></pre>
+      <pre><code>/nestwise document
+The module map is stale after the gift-card context landed.</code></pre>
 
       <h3>evolve</h3>
       <p>Input: a business change. Output: edits to the context files and a migration plan. Prefer a new module or column. A new service or CQRS goes through <code>decide</code>.</p>
       <pre><code>/nestwise evolve
-Firms can now have two brands under one subscription.</code></pre>
+Deposits move from a flat fee to 20% of the service price.</code></pre>
+      <pre><code>/nestwise evolve
+Shops can charge in more than one currency.</code></pre>
+      <pre><code>/nestwise evolve
+We are leaving MVP. Several shops are live and the calendar is the hot path.</code></pre>
 
       <h3>decide</h3>
       <p>Write an ADR from <code>templates/docs/decisions/0000-template.md</code>. Default to the simpler tool. TypeORM over Prisma when either would do.</p>
-      <pre><code>/nestwise decide session tokens instead of a session table</code></pre>
+      <pre><code>/nestwise decide
+CQRS for the shop calendar only. The day view is a read model. Writes stay on Booking.</code></pre>
+      <pre><code>/nestwise decide
+JWT access tokens versus server-side sessions for shop staff.</code></pre>
+      <pre><code>/nestwise decide
+Prisma instead of TypeORM for the booking service.</code></pre>
 
       <h3>check and hooks</h3>
       <p>The agent should run the CLI, not imitate it. <code>/nestwise hooks on</code> follows <a href="hooks.html">Hooks</a>.</p>

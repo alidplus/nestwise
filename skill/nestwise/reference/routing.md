@@ -1,5 +1,7 @@
 # Routing
 
+If the first word after `/nestwise` is `how`, including `how to`, `how should I`, and `how do I`, you MUST follow [how.md](how.md). Do not show this menu. Never answer from general knowledge.
+
 When the user invokes the skill with no command, show this menu and stop. Do not run a command for them.
 
 ```text
@@ -37,4 +39,4 @@ Pick from what is already true:
 - No `BUSINESS.md`: offer `init`. If there is already a NestJS app, offer `extract` instead.
 - Context files exist and the user described a new capability: offer `shape` when the boundary is unclear, `plan` when it is clear.
 - The user pointed at existing code and asked if it is any good: `critique` for fit, `audit` for defects.
-- The user asked how to do something, or which command to run next: `how`. Do not start the work.
+- The first word is `how` (`how to`, `how should I`, `how do I`): follow [how.md](how.md). Do not start the work. Do not answer from general knowledge.

@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { contextReport } from '../src/context-command.js';
 import { runHook } from '../src/hook-run.js';
@@ -29,6 +30,16 @@ describe('installer and hook', () => {
     };
     expect(manifest.hooks.postToolUse[0]?.command).toContain('.cursor/skills/nestwise/scripts/hook.mjs');
 
+    const command = await readFile(path.join(cwd, '.cursor', 'commands', 'nestwise.md'), 'utf8');
+    const rule = await readFile(path.join(cwd, '.cursor', 'rules', 'nestwise.mdc'), 'utf8');
+    for (const text of [command, rule]) {
+      expect(text).toContain('how to');
+      expect(text).toContain('how should I');
+      expect(text).toContain('how do I');
+      expect(text).toContain('reference/how.md');
+      expect(text).toContain('Never answer from general knowledge');
+    }
+
     expect(hookStatus(cwd, PROVIDERS).find((row) => row.id === 'cursor')).toMatchObject({
       skill: true,
       hook: true,
@@ -36,6 +47,25 @@ describe('installer and hook', () => {
     expect(disableHooks(cwd, PROVIDERS)).toContain(hook);
     const cleared = JSON.parse(await readFile(hook, 'utf8')) as { hooks: { postToolUse: unknown[] } };
     expect(cleared.hooks.postToolUse).toEqual([]);
+  });
+
+  it('dispatches a leading how, including how to, to the how playbook', async () => {
+    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+    const skill = await readFile(path.join(root, 'skill/nestwise/SKILL.md'), 'utf8');
+    const routing = await readFile(path.join(root, 'skill/nestwise/reference/routing.md'), 'utf8');
+    const how = await readFile(path.join(root, 'skill/nestwise/reference/how.md'), 'utf8');
+    for (const text of [skill, routing]) {
+      expect(text).toContain('how to');
+      expect(text).toContain('how should I');
+      expect(text).toContain('how do I');
+      expect(text).toMatch(/you MUST/);
+      expect(text).toContain('Never answer from general knowledge');
+    }
+    expect(how).toContain('ChairTime');
+    expect(how).toContain('/nestwise plan Run ChairTime as one container next to PostgreSQL');
+    expect(how).toContain('Never answer from general knowledge');
+    expect(how).toContain('Never write a generic tutorial');
+    expect(how).toContain('Never dump code');
   });
 
   it('copies templates without overwriting', async () => {

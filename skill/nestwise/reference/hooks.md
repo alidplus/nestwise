@@ -6,6 +6,8 @@
 
 `on` writes a PostToolUse (and, where the tool has it, Stop) hook that runs `scripts/hook.mjs` from the installed skill. The hook reads the tool payload, finds the TypeScript files just written, and runs the same rules as `npx nestwise check`. Findings are printed for the agent. A clean edit prints nothing. The hook exits 0 so a checker bug cannot block the edit.
 
+The hook does not see chat. It cannot tell `/nestwise how` from any other edit. In Cursor, `/nestwise` is `.cursor/commands/nestwise.md`, and `.cursor/rules/nestwise.mdc` repeats the same dispatch. Both are written by `nestwise install` and `nestwise update`.
+
 `off` removes hook entries whose command points at `skills/nestwise/scripts/hook.mjs`. Other hooks in the file stay.
 
 `status` reports, per installed tool, whether the skill folder and the hook entry exist.

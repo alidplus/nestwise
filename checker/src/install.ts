@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:
 import path from 'node:path';
 import { loadBrand, packageRoot } from './brand.js';
 import { enableHooks } from './hooks-manifest.js';
-import { commandMarkdown, detectProviders, providerById, type Provider } from './providers.js';
+import { commandMarkdown, detectProviders, providerById, ruleMarkdown, type Provider } from './providers.js';
 
 export interface InstallRequest {
   cwd: string;
@@ -48,8 +48,14 @@ export function install(request: InstallRequest): InstallResult {
     if (provider.commandFile && request.scope === 'project') {
       const commandPath = path.join(request.cwd, provider.commandFile);
       mkdirSync(path.dirname(commandPath), { recursive: true });
-      writeFileSync(commandPath, commandMarkdown());
+      writeFileSync(commandPath, commandMarkdown(provider));
       installed.push(commandPath);
+    }
+    if (provider.ruleFile && request.scope === 'project') {
+      const rulePath = path.join(request.cwd, provider.ruleFile);
+      mkdirSync(path.dirname(rulePath), { recursive: true });
+      writeFileSync(rulePath, ruleMarkdown(provider));
+      installed.push(rulePath);
     }
   }
 

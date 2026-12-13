@@ -28,6 +28,9 @@
       <p>Run <code>/nestwise critique</code> for business fit and <code>/nestwise audit</code> for the technical pass. The checker does not score bounded contexts.</p>
       <h2>GitHub secret scanning blocked a test</h2>
       <p>Do not commit a contiguous live-key shaped string, even a fake one. Build the fixture in the test with concatenation so the checker still sees the value at runtime and the file does not contain the token.</p>
+      <h2><code>/nestwise how</code> answered with a generic tutorial</h2>
+      <p>The first word after <code>/nestwise</code> is the command. <code>how to</code>, <code>how should I</code>, and <code>how do I</code> are all <code>how</code>. That command follows <code>reference/how.md</code> and returns a chain of pasteable <code>/nestwise</code> prompts. It does not answer from general knowledge. In Cursor, <code>npx nestwise install</code> and <code>npx nestwise update</code> write <code>.cursor/commands/nestwise.md</code> and <code>.cursor/rules/nestwise.mdc</code>. Re-run update if those files are missing. The checker hook does not see the prompt.</p>
+
       <h2>I edited .cursor/skills/nestwise and it vanished</h2>
       <p>That folder is install output. Edit <code>skill/nestwise/</code> and run <code>npx nestwise update</code>.</p>
       <h2>The docs site 404s</h2>

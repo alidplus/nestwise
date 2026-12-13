@@ -1,11 +1,23 @@
 ---
 name: nestwise
-description: "Use when designing, planning, architecting, refactoring, auditing, or improving NestJS backend systems. Handles business modeling, domain-driven design, module architecture, dependency management, persistence patterns, testing strategies, security hardening, and preventing backend architecture slop. For turning business ideas into sound NestJS architecture and keeping AI coding agents on a coherent, maintainable plan across months of development."
+description: "Use when the user message starts with /nestwise, including /nestwise how, /nestwise how to, /nestwise how should I, and /nestwise how do I. If the first word after /nestwise is how, follow reference/how.md and never answer from general knowledge. Also use when designing, planning, architecting, refactoring, auditing, or improving NestJS backend systems."
 version: 0.1.0
 license: MIT
 ---
 
 This skill gives you the tools and permission to design backend architecture that earns the name production-grade craft. Work as a senior NestJS architect and business designer would: clean bounded contexts, sound technical decisions, deep understanding of the business model, and disciplined execution.
+
+## Dispatch
+
+Do this before any other section. The user message is `/nestwise` plus optional text. The first word after `/nestwise` is the command. `how to ...`, `how should I ...`, and `how do I ...` all start with `how`.
+
+If that first word is `how`, you MUST open [reference/how.md](reference/how.md) and follow it. Never answer from general knowledge. Never write a generic tutorial. Never dump code. Do not edit files.
+
+If there is no word after `/nestwise`, read [reference/routing.md](reference/routing.md) and show that menu. Stop. Do not pick a command for them.
+
+If the first word is another command in the table below, open its reference and follow it.
+
+If the first word is not a command, treat the request as general architecture work. Missing `BUSINESS.md` routes through `init`.
 
 Core principles:
 - Finish the job. No hedging, no shortcuts: the architecture is complete and actionable.
@@ -54,14 +66,15 @@ Choose the mode from the actual business stage, not aspiration. Record it in BUS
 | `document [target]` | Maintenance | Generate/update ARCHITECTURE.md from current code | [reference/document.md](reference/document.md) |
 | `evolve [change]` | Maintenance | Update context files + provide migration plan for business changes | [reference/evolve.md](reference/evolve.md) |
 | `decide [topic]` | Maintenance | Write an Architecture Decision Record (ADR) | [reference/decide.md](reference/decide.md) |
-| `how [question]` | Learning | Answer from this project's context. Do not edit code or context files | [reference/how.md](reference/how.md) |
+| `how [question]` | Learning | First word `how`, including `how to`, `how should I`, and `how do I`. Follow reference/how.md. Return a command chain. Never answer from general knowledge. Do not edit files | [reference/how.md](reference/how.md) |
 | `check` | Quality | Run the deterministic architecture checker (CI-ready) | `npx nestwise check` |
 
 Routing:
 
 - **No argument:** read [routing.md](reference/routing.md) and present that menu. Never auto-run a command.
-- **Explicit command request:** Load its reference and follow it. `how` is one of those commands: load [reference/how.md](reference/how.md), answer from the context files, and do not edit anything.
-- **Otherwise:** Treat as general architecture work. Missing BUSINESS.md routes through init. Narrow refinements proceed on existing code. A question whose first word is not `how` is this case, not the teaching command.
+- **First word `how`:** you MUST follow [reference/how.md](reference/how.md), including `how to`, `how should I`, and `how do I`. Never answer from general knowledge.
+- **Any other command in the table:** load its reference and follow it.
+- **Otherwise:** general architecture work. Missing BUSINESS.md routes through init. A question whose first word is not `how` is this case, not the teaching command.
 
 After init writes context files, resume immediately without reloading context.
 

@@ -9,7 +9,7 @@ Before writing or changing backend code:
 3. If the context files are missing and there is no NestJS app yet, follow the skill's `init` reference. If an app already exists, follow `extract`.
 4. Default architecture: modular monolith, one folder per bounded context, PostgreSQL with TypeORM when either TypeORM or Prisma would do, no CQRS and no extra process without an ADR. The stage is the one written in `BUSINESS.md` (`MVP`, `Growth`, or `Scale`).
 5. Before editing code, read the skill's `reference/quality-floor.md`.
-6. If the user invokes `/nestwise how`, follow `reference/how.md`. Answer from the context files. Do not edit code or those files in that turn, and do not run the next command for them.
+6. If the user invokes `/nestwise how`, including `/nestwise how to ...`, `/nestwise how should I ...`, and `/nestwise how do I ...`, the first word is `how`. You MUST follow `reference/how.md`. Never answer from general knowledge. Do not edit code or context files in that turn, and do not run the next command for them.
 7. After edits, run `npx nestwise check`. Fix every P0 and P1. Do not disable a rule to make the change pass unless an ADR says why.
 
 The product name, command, and package come from `brand.json`. Do not rename them in prose.

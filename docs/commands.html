@@ -71,7 +71,7 @@ npx nestwise hooks status
 npx nestwise hooks off</code></pre>
 
       <h2>Agent commands</h2>
-      <p>Invoke them as <code>/nestwise &lt;command&gt;</code> after the skill is installed. Each reference says when to load <code>quality-floor.md</code>. Only the first word is the command. <code>how</code> is one of those words. After <code>hooks</code>, <code>on</code>, <code>off</code>, and <code>status</code> are reserved. Every other word is free text. If the first word is not a command, the agent treats the request as general architecture work and routes through <code>init</code> when <code>BUSINESS.md</code> is missing.</p>
+      <p>Invoke them as <code>/nestwise &lt;command&gt;</code> after the skill is installed. Each reference says when to load <code>quality-floor.md</code>. Only the first word is the command. <code>how</code> is one of those words, so <code>/nestwise how to ...</code>, <code>/nestwise how should I ...</code>, and <code>/nestwise how do I ...</code> are all that command. After <code>hooks</code>, <code>on</code>, <code>off</code>, and <code>status</code> are reserved. Every other word is free text. If the first word is not a command, the agent treats the request as general architecture work and routes through <code>init</code> when <code>BUSINESS.md</code> is missing.</p>
       <p>The examples are one product: shops, barbers, services, bookings, and deposits, with no double-booking.</p>
 
       <h3>init</h3>
@@ -160,13 +160,10 @@ JWT access tokens versus server-side sessions for shop staff.</code></pre>
 Prisma instead of TypeORM for the booking service.</code></pre>
 
       <h3>how</h3>
-      <p>Answer a question for this project. Read the context files and ADRs first, then give a direct answer, the reason, the next Nestwise commands as copy-pasteable prompts, and the pitfalls including checker rule ids. Ask one or two questions when the request is ambiguous. Do not edit code or context files, and do not run the next command.</p>
-      <pre><code>/nestwise how
-How should I ask Nestwise to add Swagger for the booking API?</code></pre>
-      <pre><code>/nestwise how
-How do I add CQRS to bookings?</code></pre>
-      <pre><code>/nestwise how
-How should a booking talk to billing?</code></pre>
+      <p>The first word is <code>how</code>, including <code>how to</code>, <code>how should I</code>, and <code>how do I</code>. Read the context files, ADRs, and the code the question touches. Look up current facts when the topic needs them. The output is an ordered chain of pasteable <code>/nestwise &lt;command&gt; &lt;full prompt&gt;</code> lines, each with what it changes, why it is next, and what to verify. Do not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, <code>decide</code> is first.</p>
+      <pre><code>/nestwise how to dockerize this project?</code></pre>
+      <pre><code>/nestwise how should I ask nestwise to add swagger for the booking API?</code></pre>
+      <pre><code>/nestwise how do I add CQRS to bookings?</code></pre>
 
       <h3>check and hooks</h3>
       <p>The agent should run the CLI, not imitate it. <code>/nestwise hooks on</code> follows <a href="hooks.html">Hooks</a>.</p>

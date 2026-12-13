@@ -8,9 +8,15 @@ Turn a feature request into a change plan that respects `ARCHITECTURE.md` and na
 - A bug fix will touch more than one module
 - Someone asks "just add it to the user service" and that smells wrong
 
+## Load
+
+Load [modeling-questions.md](modeling-questions.md) for the use case in front of you. Ask only: which aggregate owns the write, which invariant id it touches, and whether another context must answer before commit or may learn later. Stay inside the five-per-round and three-round limits. Load [model.md](model.md) before you name that aggregate, that invariant, or the relationship.
+
+Must produce the plan below. If an invariant or a relationship is still unknown, cite the Open Question and the assumed default in the plan, and do not write that default as a fact. Do not start coding.
+
 ## Read first
 
-`BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`, [layout.md](layout.md), and any ADR under `docs/decisions/` that mentions the modules you expect to touch. If those files are missing, stop and run `init`.
+`BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`, [layout.md](layout.md), [model.md](model.md), and any ADR under `docs/decisions/` that mentions the modules you expect to touch. If those files are missing, stop and run `init`.
 
 ## Steps
 

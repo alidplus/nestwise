@@ -75,11 +75,11 @@ npx nestwise hooks off</code></pre>
       <p>The examples are one product: shops, barbers, services, bookings, and deposits, with no double-booking.</p>
 
       <h3>init</h3>
-      <p>Interview for the business model, tenancy, stage, persistence, and non-goals. Writes <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, and <code>ARCHITECTURE.md</code>. Default persistence is PostgreSQL with TypeORM unless an ADR says otherwise. Does not invent a business the user did not state.</p>
+      <p>Interview for the business model, tenancy, stage, persistence, and non-goals, then the model questions (at most five a round, three rounds). Writes <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, <code>ARCHITECTURE.md</code>, and <code>nestwise.config.json</code> v2: subdomains, contexts nested at <code>src/&lt;subdomain&gt;/&lt;context&gt;</code>, <code>dependsOn</code>, and <code>"presets": ["ddd"]</code> on core contexts only. Creates those context folders and leaves <code>npx nestwise check</code> clean. Unknowns go in Open Questions with an assumed default. Does not invent a business the user did not state. Default persistence is PostgreSQL with TypeORM unless an ADR says otherwise.</p>
       <pre><code>/nestwise init</code></pre>
 
       <h3>shape</h3>
-      <p>Input: a business idea or a fuzzy feature. Output: capabilities, bounded contexts, a module plan on the domain-first skeleton, how contexts talk (in-process call through <code>public-api.ts</code> by default), a phased roadmap whose first phase still validates input, and the ADRs that are actually needed. Reads may live in <code>application/queries</code>. A command bus or a second store is CQRS, and it is not the default. Asks before coding.</p>
+      <p>Input: a business idea or a fuzzy feature. Output: capabilities, bounded contexts, a module plan on the domain-first skeleton, how contexts talk (in-process call through <code>public-api.ts</code> by default), a phased roadmap whose first phase still validates input, and the ADRs that are actually needed. It asks the subdomain, glossary, and relationship questions that are still open, and records them in the context files and <code>dependsOn</code>. Reads may live in <code>application/queries</code>. A command bus or a second store is CQRS, and it is not the default. Full DDD effort goes to the core. Asks before coding.</p>
       <pre><code>/nestwise shape
 Multi-tenant booking for independent barbershops. A shop has barbers and services. A client books a slot and pays a deposit. Two clients must not hold the same barber at the same time.</code></pre>
       <pre><code>/nestwise shape
@@ -88,7 +88,7 @@ Add a walk-in queue for shops that already take appointments.</code></pre>
 Shops want to sell gift cards that any barber in that shop can redeem.</code></pre>
 
       <h3>plan</h3>
-      <p>Input: a feature that already has a context. Output: files to add or change, which <code>mayImport</code> edges are used, and what must not be introduced. Respects ADRs.</p>
+      <p>Input: a feature that already has a context. Output: which aggregate owns the write, which invariant it touches, whether another context must answer before commit, the files to add or change, which <code>dependsOn</code> or <code>mayImport</code> edges are used, and what must not be introduced. An unknown rule stays an Open Question. Respects ADRs.</p>
       <pre><code>/nestwise plan
 Let a client reschedule a booking inside the same shop without losing the deposit.</code></pre>
       <pre><code>/nestwise plan
@@ -106,7 +106,7 @@ Deposit on a booking. Copy the amount from the service price at the time of book
 The container plan: Dockerfile, .dockerignore, and compose for one NestJS process next to PostgreSQL. Pinned base image, non-root, no secrets in the image.</code></pre>
 
       <h3>critique</h3>
-      <p>Score the architecture against the business: stage fit, context boundaries, and whether CQRS or microservices showed up without an ADR. This is not the lint pass.</p>
+      <p>Score the architecture against the business: stage fit, context boundaries, the model (context map, language, named core), and whether CQRS or microservices showed up without an ADR. This is not the lint pass. It does not invent a missing fact.</p>
       <pre><code>/nestwise critique</code></pre>
       <pre><code>/nestwise critique bookings</code></pre>
       <pre><code>/nestwise critique
@@ -151,7 +151,7 @@ Shops can charge in more than one currency.</code></pre>
 We are leaving MVP. Several shops are live and the calendar is the hot path.</code></pre>
 
       <h3>decide</h3>
-      <p>Write an ADR from <code>templates/docs/decisions/0000-template.md</code>. Default to the simpler tool. TypeORM over Prisma when either would do.</p>
+      <p>Write an ADR from <code>templates/docs/decisions/0000-template.md</code>. A per-project model decision asks its one question, then updates the ADR and the config or table that records it. Default to the simpler tool. TypeORM over Prisma when either would do. Core contexts keep the <code>ddd</code> preset.</p>
       <pre><code>/nestwise decide
 CQRS for the shop calendar only. The day view is a read model. Writes stay on Booking.</code></pre>
       <pre><code>/nestwise decide
@@ -160,7 +160,7 @@ JWT access tokens versus server-side sessions for shop staff.</code></pre>
 Prisma instead of TypeORM for the booking service.</code></pre>
 
       <h3>how</h3>
-      <p>The first word is <code>how</code>, including <code>how to</code>, <code>how should I</code>, and <code>how do I</code>. Read the context files, ADRs, and the code the question touches. Look up current facts when the topic needs them. Before naming a command, confirm that command's reference covers the step. The output is an ordered chain of pasteable <code>/nestwise &lt;command&gt; &lt;full prompt&gt;</code> lines, each with what it changes, why it is next, and what to verify. A Dockerfile the plan names is a <code>scaffold</code> step, then <code>harden</code> on the container. Do not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, <code>decide</code> is first. Name a gap only when no command covers the topic.</p>
+      <p>The first word is <code>how</code>, including <code>how to</code>, <code>how should I</code>, and <code>how do I</code>. Read the context files, ADRs, and the code the question touches. Look up current facts when the topic needs them. When the question is about the model, name <code>init</code>, <code>shape</code>, <code>plan</code>, or <code>decide</code> and tell that command to run the question loop. Do not run the loop here. Before naming a command, confirm that command's reference covers the step. The output is an ordered chain of pasteable <code>/nestwise &lt;command&gt; &lt;full prompt&gt;</code> lines, each with what it changes, why it is next, and what to verify. A Dockerfile the plan names is a <code>scaffold</code> step, then <code>harden</code> on the container. Do not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, <code>decide</code> is first. Name a gap only when no command covers the topic.</p>
       <pre><code>/nestwise how to dockerize this project?</code></pre>
       <pre><code>/nestwise how should I ask nestwise to add swagger for the booking API?</code></pre>
       <pre><code>/nestwise how do I add CQRS to bookings?</code></pre>

@@ -117,6 +117,36 @@ describe('installer and hook', () => {
     }
   });
 
+  it('wires the question loop into init, shape, plan, decide, critique, and how', async () => {
+    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+    const read = (rel: string) => readFile(path.join(root, rel), 'utf8');
+    const questions = await read('skill/nestwise/reference/modeling-questions.md');
+    const model = await read('skill/nestwise/reference/model.md');
+    expect(questions).toContain('At most five questions');
+    expect(questions).toContain('At most three rounds');
+    expect(questions).toContain('Open Questions');
+    expect(questions).toContain('pp.400–409');
+    expect(questions).toContain('Shared kernel or conformist');
+    expect(questions).toContain('Whose change breaks whom?');
+    expect(model).toContain('Full DDD effort goes only to the core');
+    expect(model).toContain('nestwise.config.json');
+    expect(model).toContain('Open Questions');
+
+    for (const name of ['init.md', 'shape.md', 'plan.md', 'decide.md', 'critique.md', 'how.md']) {
+      const body = await read(`skill/nestwise/reference/${name}`);
+      expect(body).toContain('modeling-questions.md');
+      expect(body).toContain('model.md');
+    }
+    const init = await read('skill/nestwise/reference/init.md');
+    expect(init).toContain('"presets": ["ddd"]');
+    expect(init).toContain('src/<subdomain>/<context>');
+    expect(init).toContain('npx nestwise check');
+    expect(init).toContain('public-api.ts');
+    const critique = await read('skill/nestwise/reference/critique.md');
+    expect(critique).toContain('p.490');
+    expect(critique).toContain('| Model |');
+  });
+
   it('copies templates without overwriting', async () => {
     const cwd = await mkdtemp(path.join(tmpdir(), 'nestwise-templates-'));
     roots.push(cwd);

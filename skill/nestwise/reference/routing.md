@@ -41,3 +41,4 @@ Pick from what is already true:
 - The user pointed at existing code and asked if it is any good: `critique` for fit, `audit` for defects.
 - The first word is `how` (`how to`, `how should I`, `how do I`): follow [how.md](how.md). Do not start the work. Do not answer from general knowledge.
 - `init`, `shape`, `plan`, `scaffold`, `evolve`, and `extract` also follow [layout.md](layout.md). One skeleton at every stage. Do not flatten a context at MVP.
+- `init`, `shape`, `plan`, `decide`, `critique`, and `how` also follow [modeling-questions.md](modeling-questions.md) and [model.md](model.md) as each command's reference says. Full DDD effort goes to the core. Do not invent an answer.

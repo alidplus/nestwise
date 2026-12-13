@@ -23,6 +23,8 @@
       <p>PostgreSQL and TypeORM are the default persistence. Prisma or raw SQL is an ADR that says what TypeORM could not do. Repositories are per aggregate. There is no generic <code>BaseRepository&lt;T&gt;</code>. <code>synchronize: true</code> is for a disposable test database, not for the app.</p>
       <h2>Calls before events, events before CQRS</h2>
       <p>If this use case cannot commit without an answer, call the other context's application service and list it in <code>mayImport</code>. If the other context should react and this use case must still commit when that reaction fails, publish an event and write the ADR. Do not add <code>@nestjs/cqrs</code>, an event bus, or event sourcing because the framework has them.</p>
+      <h2>The core gets the model</h2>
+      <p>Full DDD effort goes to the one core subdomain: aggregates, invariants, value objects, and the <code>ddd</code> preset on its contexts. A generic subdomain wraps a library. The question loop asks at most five questions a round, three rounds, and writes what is still unknown in Open Questions with an assumed default. It does not invent the business.</p>
       <h2>One skeleton at every stage</h2>
       <p>The same domain-first tree from the first commit: each context nested inside its subdomain, with domain, application, infrastructure, and presentation inside the context. A folder exists only when it has a file. The stage changes how many folders exist, not where a file goes. Controllers still do not touch repositories. Entities still do not leave the process as HTTP bodies. Validation is on from the first endpoint.</p>
       <h2>Tenancy</h2>

@@ -75,6 +75,7 @@ Routing:
 - **First word `how`:** you MUST follow [reference/how.md](reference/how.md), including `how to`, `how should I`, and `how do I`. Never answer from general knowledge.
 - **Any other command in the table:** load its reference and follow it.
 - **`init`, `shape`, `plan`, `scaffold`, `evolve`, `extract`:** also read [reference/layout.md](reference/layout.md) before naming a path. One skeleton at every stage. Do not flatten a context at MVP.
+- **`init`, `shape`, `plan`, `decide`, `critique`, `how`:** also read [reference/modeling-questions.md](reference/modeling-questions.md) and [reference/model.md](reference/model.md) when that command's reference says to. Full DDD effort goes to the core. Do not invent an answer the business did not give.
 - **Otherwise:** general architecture work. Missing BUSINESS.md routes through init. A question whose first word is not `how` is this case, not the teaching command.
 
 After init writes context files, resume immediately without reloading context.

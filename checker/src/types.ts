@@ -47,7 +47,7 @@ export interface ContextConfig {
    */
   mayImport?: string[];
   subdomain?: string;
-  /** Preset ids. `ddd` is written on core contexts. The checker does not enforce it yet. */
+  /** Preset ids. `ddd` is written on core contexts. Model rules that read it are not enforced yet. */
   presets?: string[];
   aggregates?: { [aggregateName: string]: AggregateConfig };
   dependsOn?: ContextDependency[];

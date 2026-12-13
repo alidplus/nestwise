@@ -8,6 +8,12 @@ A scored review of the architecture against the business. This is not the techni
 - When the codebase has grown for a while and the contexts feel accidental
 - Before a pricing, tenancy, or compliance change
 
+## Load
+
+Load [model.md](model.md) before scoring. Load the six checks in [modeling-questions.md](modeling-questions.md) (p.490, paraphrased) and score them as the single Model dimension below. Do not interview, and do not invent a missing core, language, or context map. Point at Open Questions instead.
+
+Must produce the score, the table, and the Keep / Change / Do not build yet lists. The Model row is one of the dimensions in the mean. Do not rewrite code.
+
 ## Read first
 
 `BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`, the ADRs, and the module graph (imports in `*.module.ts`). Run `npx nestwise check` and use the findings as evidence, not as the score.
@@ -26,6 +32,7 @@ Score each dimension 0–5. A 5 is specific and evidenced. A 0 means the dimensi
 | Change slope | A likely next feature (the next item in the roadmap) has an obvious home. |
 | Operability | Failures are visible: logs, health, and a defined error contract. Not gold-plated tracing. |
 | Honesty of docs | `ARCHITECTURE.md` describes the code that exists. Drift is listed, not papered over. |
+| Model | The six checks in modeling-questions.md: a drawable context map, one language, a named core that received the effort, technology that serves the model, the skills on the team, and developers who treat the domain as the point. |
 
 Overall is the mean, reported as a score out of 100 (mean / 5 × 100).
 

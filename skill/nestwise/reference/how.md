@@ -16,6 +16,10 @@ Read, then cite what you actually opened:
 
 Say which of these are missing. Do not invent a business, a context, a tenant, or an ADR.
 
+## When the question is about the model
+
+Load [modeling-questions.md](modeling-questions.md) and [model.md](model.md) before you name `init`, `shape`, `plan`, or `decide`. You do not run the question loop in this command. The prompt you hand over tells that command to load those files, ask at most five questions a round for at most three rounds, and write unknowns into `DOMAIN.md` Open Questions with an assumed default. `model.md` says which file receives each result: vision and subdomains in `BUSINESS.md`, aggregates, values, the context map, and the glossary in `DOMAIN.md`, paths, `dependsOn`, and the `ddd` preset in `nestwise.config.json`. Full DDD effort goes only to the core. Do not invent a subdomain type, an aggregate, or a relationship in the chain.
+
 If `BUSINESS.md` is missing, the first command in the chain is `init`, or `extract` when a NestJS app is already in the repo. Still produce the rest of the chain as far as the code allows, and mark what you could not ground.
 
 ## When the topic needs current facts

@@ -9,9 +9,15 @@ Capture durable product and architecture context that every agent reads before w
 - An existing project has no context files
 - The user explicitly asks to initialize Nestwise
 
+## Load
+
+Before the interview, load [modeling-questions.md](modeling-questions.md). Before writing any artifact, load [model.md](model.md) and [layout.md](layout.md).
+
+The model-building questions and the open per-project decisions follow the limits in modeling-questions.md: at most five questions a round, highest uncertainty first, at most three rounds. The business questions below are not part of that cap.
+
 ## Process
 
-Interview the user to understand their business, then write three context files that become the long-term memory agents read before every session.
+Interview the user to understand their business, then write the context files, `nestwise.config.json`, and the source skeleton. Those files are the long-term memory agents read before every session.
 
 ### Interview Questions
 
@@ -38,9 +44,15 @@ Ask these questions in a conversational flow, not as a form. Infer obvious answe
 - What patterns should we explicitly avoid?
 - What's out of scope for the foreseeable future?
 
-### Output: three context files
+### Model questions
 
-Read [layout.md](layout.md) before you write a path. Then fill the package templates. Do not keep a second copy of those outlines in this file, and do not invent sections the templates do not have.
+After the business questions, ask from [modeling-questions.md](modeling-questions.md). Init asks the whole list at project level, plus every per-project decision that is still open. Stop at three rounds. Write what is still unknown in Open Questions with the assumed default. Do not promote that default into the vision, the subdomains table, an aggregate card, the glossary, or the context map.
+
+### Output
+
+Must produce all of the following. Fill the package templates. Do not keep a second copy of those outlines in this file, and do not invent sections the templates do not have.
+
+Read [layout.md](layout.md) before you write a path.
 
 - [templates/BUSINESS.md](../../../templates/BUSINESS.md)
 - [templates/DOMAIN.md](../../../templates/DOMAIN.md)
@@ -58,7 +70,15 @@ Fill every section the templates now have:
 - Glossary rows with a code name and forbidden synonyms.
 - Open Questions for anything still unknown, with the assumed default. Do not write that default as a fact in the other sections.
 
-Also fill `nestwise.config.json` from [templates/nestwise.config.json](../../../templates/nestwise.config.json). `contexts.<name>.path` is `src/<subdomain>/<context>`. A context in a core subdomain gets `"presets": ["ddd"]`. A supporting or generic context omits that preset unless an ADR turns it on. Record a dependency as `dependsOn: [{ "context", "relationship" }]`. `mayImport` still works. `separate-ways` allows no import.
+Also write `nestwise.config.json` from [templates/nestwise.config.json](../../../templates/nestwise.config.json), filled, not left blank:
+
+- `subdomains.<name>` is `{ type, path: "src/<name>" }` with type `core`, `supporting`, or `generic`.
+- `contexts.<name>.path` is `src/<subdomain>/<context>`, nested even when the subdomain has one context.
+- `contexts.<name>.subdomain` names that subdomain.
+- A context in a core subdomain gets `"presets": ["ddd"]`. A supporting or generic context omits `presets` unless an ADR turns `ddd` on. The only preset id is `ddd`.
+- A dependency is `dependsOn: [{ "context", "relationship" }]`. `separate-ways` allows no import. `mayImport` still works.
+
+Create the source skeleton so the paths exist. A folder exists only when it has a file. Write `src/main.ts`, `src/app.module.ts`, `src/platform/config/`, and for each context `src/<subdomain>/<context>/<context>.module.ts` and `public-api.ts`. Do not add empty `domain/`, `application/`, `infrastructure/`, or `presentation/` folders. Do not add `index.ts`. Then run `npx nestwise check`. It must exit 0, including the layout rules. Fix the tree before you finish. Do not flatten a context to get a clean check.
 
 Shared kernel, where a generic subdomain lives, and a port versus a direct `public-api.ts` call are decisions for this project. Ask when the interview or the code has not already answered, and record each answer as an ADR. Do not assume a shared kernel. Add `layout.sharedKernel` only after that ADR.
 

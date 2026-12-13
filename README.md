@@ -30,18 +30,18 @@ Then, in the agent, `/nestwise shape` fills the business into bounded contexts. 
 | Command | Does |
 |---|---|
 | `/nestwise` | Show the menu and stop. Does not pick a command for you. |
-| `/nestwise init` | Interview, then write `BUSINESS.md`, `DOMAIN.md`, and `ARCHITECTURE.md`. |
-| `/nestwise shape` | A business idea or fuzzy feature becomes capabilities, bounded contexts, modules, and a phased roadmap. |
-| `/nestwise plan` | A feature that already has a home becomes a change plan. No code in this command. |
+| `/nestwise init` | Interview, including the model questions, then write the context files, `nestwise.config.json` v2, and `src/<subdomain>/<context>`. Core contexts get the `ddd` preset. |
+| `/nestwise shape` | A business idea or fuzzy feature becomes capabilities, bounded contexts, modules, and a phased roadmap. Asks the subdomain, glossary, and relationship questions that are still open. |
+| `/nestwise plan` | A feature that already has a home becomes a change plan. Names the aggregate, the invariant, and whether the other context must answer now. No code in this command. |
 | `/nestwise scaffold` | Build whatever an approved plan names: a module, or infra such as a Dockerfile, compose file, CI workflow, or health endpoint. |
-| `/nestwise decide` | Write an ADR for a real choice. Prefer the simpler tool unless a constraint says otherwise. |
-| `/nestwise critique` | Score the architecture against the business. Does not rewrite code. |
+| `/nestwise decide` | Write an ADR for a real choice, including a per-project model decision. Prefer the simpler tool unless a constraint says otherwise. |
+| `/nestwise critique` | Score the architecture against the business, including whether the core model is actually there. Does not rewrite code. |
 | `/nestwise audit` | P0–P3 technical findings. A superset of the checker. |
 | `/nestwise harden` | Production-harden a module or a deployment target such as the container setup. Not a redesign. |
 | `/nestwise evolve` | A business change becomes updated context files and a migration plan. |
 | `/nestwise extract` | Reverse-engineer the three context files from an existing NestJS repo. |
 | `/nestwise document` | Refresh `ARCHITECTURE.md` from the current modules. |
-| `/nestwise how` | Read this project's files, then return a chain of pasteable `/nestwise` commands. Does not edit files or answer from general knowledge. |
+| `/nestwise how` | Read this project's files, then return a chain of pasteable `/nestwise` commands. A modeling question names the command that runs the question loop. Does not edit files or answer from general knowledge. |
 | `/nestwise check` | Same as `npx nestwise check`. AST rules. Exit 2 when CI should fail. |
 | `/nestwise hooks` | `on`, `off`, or `status`. Findings after edits. The hook exits 0. |
 | `npx nestwise install` | Copy the skill into the tools it finds and wire hooks. |
@@ -52,9 +52,17 @@ Only the first word after `/nestwise` is the command. `how` is one of those word
 
 The examples below are one product: a multi-tenant app where shops book barbers, services, and deposits, and two clients cannot hold the same barber at once. Checker flags, hooks, and the CLI are on the [Commands](https://alidplus.github.io/nestwise/commands.html) page.
 
+### init
+
+Interviews for the business, then asks the model questions: one real case, what would never be bought, the rules that cost money, concurrency, and the words people use. At most five of those questions a round, for at most three rounds. It writes `BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`, and `nestwise.config.json` with subdomains, nested `src/<subdomain>/<context>` paths, `dependsOn`, and `"presets": ["ddd"]` on core contexts only. Unknowns go in `DOMAIN.md` Open Questions with an assumed default. It creates the context folders (`<context>.module.ts` and `public-api.ts`) and `npx nestwise check` must pass.
+
+```
+/nestwise init
+```
+
 ### shape
 
-Takes a business idea or a fuzzy feature and writes capabilities, bounded contexts, a module plan, and a roadmap from MVP to scale. It asks before any code. The default is a modular monolith on one domain-first skeleton. Reads may live in `application/queries`. A command bus or a second store is CQRS, and it is not the default.
+Takes a business idea or a fuzzy feature and writes capabilities, bounded contexts, a module plan, and a roadmap from MVP to scale. It loads the modeling questions for the subdomain, the glossary, and the relationship, and it records those in `BUSINESS.md`, `DOMAIN.md`, and `nestwise.config.json`. It asks before any code. The default is a modular monolith on one domain-first skeleton. Reads may live in `application/queries`. A command bus or a second store is CQRS, and it is not the default. Full DDD effort goes to the core subdomain.
 
 ```
 /nestwise shape
@@ -73,7 +81,7 @@ Shops want to sell gift cards that any barber in that shop can redeem.
 
 ### plan
 
-Turns a feature that already has an owning context into a change plan: files to add or edit, the transaction, the tests, and whether an ADR is required. It stops and asks before scaffolding.
+Turns a feature that already has an owning context into a change plan: which aggregate owns the write, which invariant it touches, whether another context must answer before commit, the files to add or edit, the transaction, the tests, and whether an ADR is required. An unknown rule stays an Open Question with an assumed default. It stops and asks before scaffolding.
 
 ```
 /nestwise plan
@@ -111,7 +119,7 @@ The container plan: Dockerfile, .dockerignore, and compose for one NestJS proces
 
 ### decide
 
-Writes `docs/decisions/NNNN-title.md`: the force that requires a choice, the decision, and the consequences. TypeORM over Prisma, a modular monolith over a service, and CRUD over CQRS, unless a real constraint says otherwise.
+Writes `docs/decisions/NNNN-title.md`: the force that requires a choice, the decision, and the consequences. A per-project model choice (shared kernel, where a generic subdomain lives, a port versus `public-api.ts`, the aggregate boundary) is asked once and recorded in the ADR and the config. TypeORM over Prisma, a modular monolith over a service, and CRUD over CQRS, unless a real constraint says otherwise.
 
 ```
 /nestwise decide
@@ -130,7 +138,7 @@ Prisma instead of TypeORM for the booking service.
 
 ### critique
 
-Scores the architecture against the business, eight dimensions from 0 to 5, then a score out of 100. It names what to keep, at most three changes, and what not to build yet. It does not rewrite code.
+Scores the architecture against the business, nine dimensions from 0 to 5, then a score out of 100. The Model dimension asks whether the context map, the language, and the core are real. It names what to keep, at most three changes, and what not to build yet. It does not rewrite code.
 
 ```
 /nestwise critique
@@ -235,7 +243,7 @@ The module map is stale after the gift-card context landed.
 
 ### how
 
-The first word is `how`, including `how to`, `how should I`, and `how do I`. It reads this project's context files, ADRs, and the code the question touches, and when the topic needs current facts (Docker, Swagger, a library) it looks them up. Before it names a command, it checks that command's reference covers the step. The output is an ordered chain of pasteable `/nestwise <command> <full prompt>` lines, each with what it changes, why it is in that position, and what to verify. A Dockerfile the plan names is a `scaffold` step, then `harden` on the container. It does not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, `decide` is first. It names a gap only when no command covers the topic.
+The first word is `how`, including `how to`, `how should I`, and `how do I`. It reads this project's context files, ADRs, and the code the question touches, and when the topic needs current facts (Docker, Swagger, a library) it looks them up. When the question is about the model, it loads the modeling questions and the model playbook, then names `init`, `shape`, `plan`, or `decide` and tells that command to run the question loop. It does not ask the loop itself. Before it names a command, it checks that command's reference covers the step. The output is an ordered chain of pasteable `/nestwise <command> <full prompt>` lines, each with what it changes, why it is in that position, and what to verify. A Dockerfile the plan names is a `scaffold` step, then `harden` on the container. It does not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, `decide` is first. It names a gap only when no command covers the topic.
 
 ```
 /nestwise how to dockerize this project?

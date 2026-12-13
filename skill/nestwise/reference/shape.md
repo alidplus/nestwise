@@ -9,6 +9,12 @@ Plan architecture before writing code. Take a business idea or feature request a
 - Product pivot or significant business model change
 - Before writing code when the design space is large
 
+## Load
+
+Load [modeling-questions.md](modeling-questions.md) when the capability's subdomain, glossary, or context-map relationship is still open. Ask only those questions, inside the five-per-round and three-round limits. Load [model.md](model.md) before you name a context, an aggregate, or a relationship.
+
+Must produce the shape below, plus the `BUSINESS.md`, `DOMAIN.md`, and `nestwise.config.json` edits the new capability requires: subdomain row and type, glossary code name, aggregate card with invariant ids, context-map row, and `dependsOn`. Unknowns go to Open Questions with an assumed default. Do not write code in this command. Do not invent a type or a rule.
+
 ## Process
 
 ### 1. Understand the Business Request

@@ -8,6 +8,12 @@ Write an Architecture Decision Record. An ADR records a choice, the context that
 - The user is choosing between two real options (TypeORM or Prisma, monolith or service, session or JWT)
 - You are about to do something `ARCHITECTURE.md` currently forbids
 
+## Load
+
+When the topic is a row in the decision table in [modeling-questions.md](modeling-questions.md), load that file and ask that row's question if it is still open. Do not run the whole question loop. Load [model.md](model.md) when the ADR changes a subdomain type, an aggregate boundary, a context-map relationship, or whether `ddd` is on.
+
+Must produce the ADR file, and the update that row records: `presets`, `dependsOn`, the context map, the subdomains table, or the validation section. A core context keeps `"presets": ["ddd"]`. Turning `ddd` on for a supporting or generic context is this ADR, not a silent edit. If the question is still open after you ask, write the assumed default in `DOMAIN.md` Open Questions and do not pretend the ADR is accepted.
+
 ## Rules of the choice
 
 - Default to the simpler tool that meets the constraint. TypeORM over Prisma when either would do. A modular monolith over microservices until a deploy, scale, or organizational boundary is real. CRUD services over CQRS until reads and writes have different models.

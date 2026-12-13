@@ -33,7 +33,7 @@
       <h2>CLI</h2>
 
       <h3 id="check">check</h3>
-      <p>Statically check a NestJS tree. Prints findings and sets exit code 2 when any exist. Does not rewrite code.</p>
+      <p>Statically check a NestJS tree. Prints findings and sets exit code 2 when any exist. Does not rewrite code. Model rules run only for a context whose presets include <code>ddd</code>. The catalogue is on the <a href="checker.html">checker page</a>.</p>
       <p>Inputs: optional path (default <code>.</code>), <code>--json</code>, <code>--github</code>, <code>--config &lt;file&gt;</code>, <code>--list-rules</code>.</p>
       <p>Output: grouped text, a JSON object <code>{ findings, count, notes }</code>, or GitHub annotations (<code>::error</code> for P0/P1, <code>::warning</code> for P2/P3, <code>::notice</code> for notes). <code>notes</code> are info lines, not findings, and do not change the exit code. <code>--list-rules</code> prints <code>severity</code>, <code>id</code>, and <code>description</code> and does not scan.</p>
       <pre><code>npx nestwise check

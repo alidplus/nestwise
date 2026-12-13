@@ -20,6 +20,7 @@
       <h1>Checker</h1>
       <p>The checker is AST-only (ts-morph). It reads decorators and type-node text. It does not need <code>@nestjs/*</code> installed, and it does not follow types through <code>node_modules</code>. Specs and tests are skipped. A clean run is not a design review. Use <a href="commands.html">audit</a> and <a href="commands.html">critique</a> for that.</p>
       <p>Layout rules run for every context when the config has a <code>subdomains</code> key, whether or not a context lists the <code>ddd</code> preset. A config without that key is the pre-layout format: those rules are skipped and <code>check</code> prints an info note. The note is not a finding and does not change the exit code. <code>examples/atelier</code> has no <code>subdomains</code> key, so it stays on that format until the example is rebuilt. An empty <code>subdomains</code> object opts in.</p>
+      <p>Model rules run only for a context whose <code>presets</code> include <code>ddd</code>. <code>init</code> writes that preset on core contexts. They stay silent when the config has no <code>subdomains</code> key, so Atelier is unchanged. <code>primitive-id</code> also stays silent until <code>layout.primitiveIds</code> is <code>true</code>.</p>
       <p><code>npx nestwise check --list-rules</code> prints the catalogue. Exit codes, waivers, and config are below the rules.</p>
       <ul class="toc">
         <li><a href="#sql-injection">sql-injection</a></li>
@@ -54,6 +55,17 @@
         <li><a href="#platform-domain-free">platform-domain-free</a></li>
         <li><a href="#generic-depends-on-core">generic-depends-on-core</a></li>
         <li><a href="#subdomain-unclassified">subdomain-unclassified</a></li>
+        <li><a href="#primitive-money">primitive-money</a></li>
+        <li><a href="#primitive-id">primitive-id</a></li>
+        <li><a href="#aggregate-construction">aggregate-construction</a></li>
+        <li><a href="#multi-aggregate-transaction">multi-aggregate-transaction</a></li>
+        <li><a href="#repository-non-root">repository-non-root</a></li>
+        <li><a href="#repository-owns-transaction">repository-owns-transaction</a></li>
+        <li><a href="#glossary-drift">glossary-drift</a></li>
+        <li><a href="#undeclared-relationship">undeclared-relationship</a></li>
+        <li><a href="#relationship-violation">relationship-violation</a></li>
+        <li><a href="#missing-contract-test">missing-contract-test</a></li>
+        <li><a href="#event-naming">event-naming</a></li>
       </ul>
 
       <article class="rule" id="sql-injection">
@@ -448,6 +460,130 @@ import { Open } from '../../../tenancy/tenancy/public-api';</code></pre></div>
           <div class="flagged"><h3>Flagged</h3><pre><code>"billing": { "path": "src/billing/billing" }</code></pre></div>
           <div class="clean"><h3>Clean</h3><pre><code>"subdomains": { "billing": { "type": "core", "path": "src/billing" } },
 "billing": { "subdomain": "billing", "path": "src/billing/billing" }</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="primitive-money">
+        <header><h2>primitive-money</h2><span class="sev p2">P2</span></header>
+        <p>Runs on a <code>ddd</code> context. A domain field or parameter named <code>price</code>, <code>amount</code>, <code>total</code>, <code>fee</code>, <code>cost</code>, or <code>balance</code>, typed <code>number</code> or <code>string</code>. Money is an amount and a currency.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>export class Invoice {
+  totalCents: number;
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>export class Invoice {
+  total: Money;
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="primitive-id">
+        <header><h2>primitive-id</h2><span class="sev p3">P3</span></header>
+        <p>Opt-in, and only on a <code>ddd</code> context. A domain field ending in <code>Id</code> typed <code>string</code>. Stays silent until <code>layout.primitiveIds</code> is <code>true</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>"layout": { "primitiveIds": true }
+export class Invoice { customerId: string; }</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>export class Invoice { customerId: CustomerId; }</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="aggregate-construction">
+        <header><h2>aggregate-construction</h2><span class="sev p2">P2</span></header>
+        <p>A class in <code>domain/</code> whose name matches a configured aggregate root, with a public constructor or without <code>static create()</code> and <code>static rehydrate()</code>. No <code>aggregates</code> entry means no finding.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>export class Invoice {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>export class Invoice {
+  private constructor(readonly id: string) {}
+  static create(): Invoice { return new Invoice('1'); }
+  static rehydrate(): Invoice { return new Invoice('1'); }
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="multi-aggregate-transaction">
+        <header><h2>multi-aggregate-transaction</h2><span class="sev p2">P2</span></header>
+        <p>One <code>transaction</code> callback that names ORM classes of two aggregates. An ignore counts only when its reason cites an ADR or <code>docs/decisions</code>.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>manager.transaction(() => {
+  save(new InvoiceOrmEntity());
+  save(new PaymentOrmEntity());
+});</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>manager.transaction(() => {
+  save(new InvoiceOrmEntity());
+});</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="repository-non-root">
+        <header><h2>repository-non-root</h2><span class="sev p2">P2</span></header>
+        <p>A <code>*.repository.ts</code> file, including <code>typeorm-&lt;root&gt;.repository.ts</code>, whose name is not a configured aggregate root of that context.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>domain/money.repository.ts</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>domain/invoice.repository.ts
+infrastructure/persistence/typeorm-invoice.repository.ts</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="repository-owns-transaction">
+        <header><h2>repository-owns-transaction</h2><span class="sev p2">P2</span></header>
+        <p>A repository adapter under <code>infrastructure/</code> that calls <code>transaction</code> or <code>startTransaction</code>. The use case owns the commit.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>class TypeormInvoiceRepository {
+  save() { this.manager.transaction(() => undefined); }
+}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>class TypeormInvoiceRepository {
+  save(invoice: Invoice) { return this.rows.save(invoice); }
+}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="glossary-drift">
+        <header><h2>glossary-drift</h2><span class="sev p3">P3</span></header>
+        <p>A class, file, <code>@Controller</code> route, or <code>@Entity</code> table that uses a forbidden synonym from <code>DOMAIN.md</code> as a whole token. Words shorter than 3 characters, and <code>none</code>, are skipped. A missing glossary means no finding.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>| Invoice | Invoice | a request for payment | bill |
+export class Bill {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>export class Invoice {}</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="undeclared-relationship">
+        <header><h2>undeclared-relationship</h2><span class="sev p3">P3</span></header>
+        <p>A <code>mayImport</code> entry with no <code>dependsOn</code> relationship, including a legacy string. One finding per context.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>"billing": { "presets": ["ddd"], "mayImport": ["tenancy"] }</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>"dependsOn": [{ "context": "tenancy", "relationship": "customer-supplier" }]</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="relationship-violation">
+        <header><h2>relationship-violation</h2><span class="sev p1">P1</span></header>
+        <p>An upstream import from a layer the relationship does not allow. <code>customer-supplier</code> stays in application and infrastructure. <code>anticorruption-layer</code> stays in infrastructure. <code>separate-ways</code> allows no import. <code>conformist</code>, <code>shared-kernel</code>, and <code>open-host</code> may use any layer. Runs only when <code>dependsOn</code> names the relationship.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>// domain/ under customer-supplier
+import { Open } from '../../../tenancy/tenancy/public-api';</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>// application/ under customer-supplier
+import { Open } from '../../../tenancy/tenancy/public-api';</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="missing-contract-test">
+        <header><h2>missing-contract-test</h2><span class="sev p3">P3</span></header>
+        <p>A <code>customer-supplier</code> dependency whose upstream context folder exists and has no <code>*.contract.spec.ts</code>. The upstream owns the contract. A folder that is not on disk yet is not a finding. <code>init</code> writes the placeholder.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>src/tenancy/tenancy/tenancy.module.ts
+(no .contract.spec.ts)</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>src/tenancy/tenancy/tenancy.contract.spec.ts</code></pre></div>
+        </div>
+      </article>
+
+      <article class="rule" id="event-naming">
+        <header><h2>event-naming</h2><span class="sev p3">P3</span></header>
+        <p>A file under <code>domain/.../events/</code> whose last name token is not past tense. The fact has already happened.</p>
+        <div class="pair">
+          <div class="flagged"><h3>Flagged</h3><pre><code>domain/invoice/events/issue-invoice.ts
+export class IssueInvoice {}</code></pre></div>
+          <div class="clean"><h3>Clean</h3><pre><code>domain/invoice/events/invoice-issued.ts
+export class InvoiceIssued {}</code></pre></div>
         </div>
       </article>
 

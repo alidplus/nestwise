@@ -43,7 +43,7 @@ For each step, in this order:
 3. Why it comes in this position.
 4. What to verify after it (a test, a file, or a checker rule id).
 
-Then the pitfalls: what goes wrong if they skip a step, and which checker rules would fire (`cross-context-import`, `circular-dependency`, `fat-controller`, `repository-in-controller`, `missing-dto-validation`, `missing-validation-whitelist`, `client-tenant-id`, `missing-transaction`, `sql-injection`, `typeorm-synchronize`, `missing-auth-guard`, and the others). [anti-slop.md](anti-slop.md) covers what the checker cannot see, including CQRS or a second process with no ADR.
+Then the pitfalls: what goes wrong if they skip a step, and which checker rules would fire (`cross-context-import`, `circular-dependency`, `fat-controller`, `repository-in-controller`, `missing-dto-validation`, `missing-validation-whitelist`, `client-tenant-id`, `missing-transaction`, `sql-injection`, `typeorm-synchronize`, `missing-auth-guard`, and the others). Model rules in [model-rules.md](model-rules.md) run only on contexts whose presets include `ddd`. [anti-slop.md](anti-slop.md) covers what the checker cannot see, including CQRS or a second process with no ADR.
 
 Ask one or two clarifying questions only when the answer would change the chain (which context owns the write, or whether the business itself changed). Otherwise do not stall.
 

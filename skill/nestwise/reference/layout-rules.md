@@ -4,7 +4,7 @@ These rules check the skeleton in [layout.md](layout.md). They run for every con
 
 A config with no `subdomains` key is the pre-layout format. The rules return nothing, and `check` prints one info note. That note is not a finding and does not change the exit code. An empty `subdomains` object opts in. `examples/atelier` has no `subdomains` key, so `check examples/atelier` skips these rules. The flat `src/<context>` tree stays until that example is rebuilt. The skip is the missing key, not a path exception for the example.
 
-`mayImport` still applies. A `dependsOn` entry other than `separate-ways` is also an allowed import. An allowed cross-context import must go through `public-api.ts`. Presets, aggregate cards, and which layer a relationship may use are not these rules.
+`mayImport` still applies. A `dependsOn` entry other than `separate-ways` is also an allowed import. An allowed cross-context import must go through `public-api.ts`. Aggregate cards, the glossary, and which layer a relationship may use are the model rules in [model-rules.md](model-rules.md). Those run only when the context's `presets` include `ddd`.
 
 | Rule | Severity | What it flags |
 | --- | --- | --- |

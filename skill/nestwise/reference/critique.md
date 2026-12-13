@@ -12,6 +12,8 @@ A scored review of the architecture against the business. This is not the techni
 
 Load [model.md](model.md) before scoring. Load the six checks in [modeling-questions.md](modeling-questions.md) (p.490, paraphrased) and score them as the single Model dimension below. Do not interview, and do not invent a missing core, language, or context map. Point at Open Questions instead.
 
+The checker enforces the syntax of that model only on contexts whose presets include `ddd`. The rule ids are in [model-rules.md](model-rules.md). Use those findings as evidence. They do not score whether the model is the right one.
+
 Must produce the score, the table, and the Keep / Change / Do not build yet lists. The Model row is one of the dimensions in the mean. Do not rewrite code.
 
 ## Read first

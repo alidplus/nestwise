@@ -1,6 +1,6 @@
 import type { CheckerConfig, ContextDependency, ContextRelationship, SubdomainType } from './types.js';
 
-/** The only preset id. Model rules that read it are not enforced yet. */
+/** The only preset id. It turns the model rules on for that context. */
 export const DDD_PRESET = 'ddd';
 
 const KNOWN_PRESETS = new Set<string>([DDD_PRESET]);
@@ -200,6 +200,22 @@ export class ${mod.cls} {}
       path: `${mod.folder}/public-api.ts`,
       contents: `export {};
 `,
+    });
+  }
+
+  const contractUpstreams = new Set<string>();
+  for (const [, ctx] of contexts) {
+    if (!ctx.presets?.includes(DDD_PRESET)) continue;
+    for (const dep of ctx.dependsOn ?? []) {
+      if (dep.relationship === 'customer-supplier') contractUpstreams.add(dep.context);
+    }
+  }
+  for (const name of contractUpstreams) {
+    const folder = config.contexts?.[name]?.path;
+    if (!folder) continue;
+    files.push({
+      path: `${folder}/${name}.contract.spec.ts`,
+      contents: `/** Contract for the customer-supplier relationship. The upstream context owns it. */\nexport {};\n`,
     });
   }
 

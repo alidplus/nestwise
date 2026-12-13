@@ -33,7 +33,7 @@ function allowedByDependsOn(ctx: ContextConfig): string[] {
  * Accept config schema v1 (`contexts`, `mayImport`, `shared`) and v2
  * (`layout`, `subdomains`, `presets`, `aggregates`, `dependsOn`).
  * A named dependency other than `separate-ways` is also an allowed import,
- * so the existing cross-context rule keeps working. Relationship layers are not checked.
+ * so the existing cross-context rule keeps working. Relationship layers are `relationship-violation`.
  */
 export function normalizeConfig(input: CheckerConfig): CheckerConfig {
   if (!input.contexts) return input;

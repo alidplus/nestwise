@@ -2,7 +2,7 @@
 
 `scaffold [target]` implements whatever an approved `plan` (or an obvious small addition) names. That includes a feature module and the project or infra artifacts the plan lists: a Dockerfile, `.dockerignore`, compose file, CI workflow, health or readiness endpoint, config schema entry, migration script, and anything similar.
 
-Follow `ARCHITECTURE.md` and [quality-floor.md](quality-floor.md). Do not introduce Prisma, CQRS, or a microservice. Those are ADR decisions (`decide`), not a scaffold.
+Follow `ARCHITECTURE.md`, [layout.md](layout.md), and [quality-floor.md](quality-floor.md). Do not introduce Prisma, CQRS, or a microservice. Those are ADR decisions (`decide`), not a scaffold.
 
 ## When to use
 
@@ -12,36 +12,23 @@ Follow `ARCHITECTURE.md` and [quality-floor.md](quality-floor.md). Do not introd
 
 ## Before writing
 
-Load the quality floor. Match the persistence, validation, and layering already recorded in `ARCHITECTURE.md`.
+Load the quality floor and [layout.md](layout.md). Match the persistence and validation already recorded in `ARCHITECTURE.md`. Place every file where layout.md says. A context is `src/<subdomain>/<context>/`, even when the subdomain has only one context. One folder per aggregate and per use case. Reads that skip the aggregate go in `application/queries/`. The ORM entity goes only in `infrastructure/persistence/`.
 
 ## Feature modules
 
-Default shape, adjusted to the paths in `ARCHITECTURE.md`:
-
-```text
-src/<context>/
-  <context>.module.ts
-  domain/<aggregate>.ts
-  application/<use-case>.service.ts
-  application/dto/<action>.dto.ts
-  application/dto/<aggregate>.response.dto.ts
-  infrastructure/<aggregate>.orm-entity.ts
-  infrastructure/<aggregate>.repository.ts
-  presentation/<context>.controller.ts
-  application/<use-case>.service.spec.ts
-```
+The Nest module is `<context>.module.ts` at the context root. It exports only what `public-api.ts` names. Do not add `index.ts`.
 
 ## Rules for the generated code
 
 - The module exports application services only. It does not export repositories.
 - The controller injects the application service. It does not inject a repository. It does not call `.save()`.
-- `@Body()` and `@Query()` parameters are DTO classes. Every field has a `class-validator` decorator.
-- HTTP responses return response DTOs. The ORM entity never leaves the infrastructure folder.
+- `@Body()` and `@Query()` parameters are input types in the validation library `ARCHITECTURE.md` names. When it names none, use `class-validator` on every field.
+- HTTP responses return response types. The ORM entity never leaves `infrastructure/persistence/`.
 - Two or more writes go through `DataSource.transaction` (TypeORM) or the equivalent already chosen in an ADR.
 - Configuration comes from `ConfigService`. No `process.env` in the new files.
 - The controller or the method has `@UseGuards(...)` unless `ARCHITECTURE.md` says the route is public, in which case mark it with the project's public decorator.
 - Domain invariants live in the domain type or domain service and have a unit test that fails when the invariant is broken.
-- Imports stay inside the context, plus `mayImport` and `shared` from `nestwise.config.json`.
+- Imports stay inside the context, plus `mayImport` through the other context's `public-api.ts`, plus `shared` from `nestwise.config.json`.
 
 ## Infra artifacts
 

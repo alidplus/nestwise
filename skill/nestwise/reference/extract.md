@@ -23,11 +23,11 @@ Where the code disagrees with a README, the code wins, and the disagreement is w
 
 ## What to write
 
-Draft the three context files using [the templates](../../../templates/). Fill only what you can point at. Mark unknowns as `Unknown — ask`, not as plausible fiction.
+Read [layout.md](layout.md) first. Draft the three context files using [the templates](../../../templates/). Fill only what you can point at. Mark unknowns as `Unknown — ask`, not as plausible fiction.
 
-In `DOMAIN.md`, derive bounded contexts from module clusters and the nouns they own. A folder named `common` or `shared` is not a context; list what it actually contains and flag it if it has become a god module.
+In `DOMAIN.md`, derive bounded contexts from module clusters and the nouns they own. A folder named `common`, `shared`, or `platform` is not a context. List what it actually contains and flag it if it has become a god module.
 
-In `ARCHITECTURE.md`, record the conventions the code actually follows, and a "Drift" section for the anti-patterns you found (fat controllers, `forwardRef`, `process.env` outside config, entities returned from controllers). Point at files.
+In `ARCHITECTURE.md`, record the tree the code actually has. Compare it to layout.md. A context that is not nested in a subdomain, an `@Entity` outside `infrastructure/persistence/`, an `index.ts` barrel, or a missing `public-api.ts` goes in Drift. Do not move files in this command. Also list fat controllers, `forwardRef`, `process.env` outside the config module, and entities returned from controllers. Point at files.
 
 ## Interview, briefly
 

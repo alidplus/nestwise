@@ -53,13 +53,13 @@
         <thead><tr><th>Section</th><th>What belongs there</th></tr></thead>
         <tbody>
           <tr><td>Overview</td><td>Modular monolith unless an ADR says otherwise. NestJS version, one deployable or not, and the stage this shape is for.</td></tr>
-          <tr><td>Module Map</td><td>The folder tree. <code>config/</code> holds <code>@Global()</code>. <code>shared/</code> is domain-free.</td></tr>
-          <tr><td>Dependency Rules</td><td>Presentation → application → domain. Infrastructure implements ports. Cross-context imports only through <code>mayImport</code>, and only the application service. No <code>forwardRef</code>.</td></tr>
+          <tr><td>Module Map</td><td>The folder tree from the skill's layout reference. <code>platform/config</code> holds <code>@Global()</code>. Each context is nested inside its subdomain. <code>shared-kernel/</code> exists only after an ADR.</td></tr>
+          <tr><td>Dependency Rules</td><td>Presentation → application → domain. Infrastructure implements ports. Cross-context imports only through <code>mayImport</code>, and only that context's <code>public-api.ts</code>. No <code>forwardRef</code>.</td></tr>
           <tr><td>Persistence</td><td>Tool and why, repository per aggregate, where transactions live, where migrations live.</td></tr>
           <tr><td>Validation and DTOs</td><td>The global <code>ValidationPipe</code> options. Entities do not cross the controller.</td></tr>
           <tr><td>Error Handling</td><td>Domain error to HTTP status. What is logged. What is never returned.</td></tr>
           <tr><td>Authentication and Authorization</td><td>How the actor is established. Prefer one <code>APP_GUARD</code> plus <code>@Public()</code>. Tenant and permission checks. Client-supplied tenant ids are not trusted.</td></tr>
-          <tr><td>Config</td><td><code>ConfigModule</code> with a schema. <code>process.env</code> only in <code>src/config</code>.</td></tr>
+          <tr><td>Config</td><td><code>ConfigModule</code> with a schema. <code>process.env</code> only in <code>platform/config</code>.</td></tr>
           <tr><td>Testing</td><td>Unit for invariants, integration for repositories, e2e for the critical stream only, plus the command.</td></tr>
           <tr><td>Cross-Cutting</td><td>Logging, health, cache, queues. Write “none yet” rather than adding one for symmetry.</td></tr>
           <tr><td>Decisions</td><td>Pointer at <code>docs/decisions/</code>.</td></tr>
@@ -85,10 +85,10 @@
       <h2 id="config">nestwise.config.json</h2>
       <p>The checker loads the first of: <code>--config</code>, <code>nestwise.config.json</code>, <code>.nestwise/config.json</code>, a <code>```nestwise</code> fence in <code>ARCHITECTURE.md</code>, then <code>package.json</code> <code>"nestwise"</code>.</p>
       <pre><code>{
-  "shared": ["src/shared", "src/config"],
+  "shared": ["src/platform"],
   "globalAuthGuard": false,
   "contexts": {
-    "billing": { "path": "src/billing", "mayImport": ["tenancy"] }
+    "billing": { "path": "src/billing/billing", "mayImport": ["tenancy"] }
   },
   "disabledRules": [],
   "ignores": [
@@ -98,7 +98,7 @@
       <table>
         <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
         <tbody>
-          <tr><td><code>shared</code></td><td>string[]</td><td>Path prefixes every context may import. Domain-free kernel and config.</td></tr>
+          <tr><td><code>shared</code></td><td>string[]</td><td>Path prefixes every context may import. <code>src/platform</code>, and <code>src/shared-kernel</code> only when an ADR added that folder.</td></tr>
           <tr><td><code>contexts</code></td><td>map</td><td>Name to <code>{ path, mayImport? }</code>. <code>path</code> is a prefix relative to the project root. <code>mayImport</code> lists other context names, besides itself.</td></tr>
           <tr><td><code>globalAuthGuard</code></td><td>boolean</td><td>When true, <code>missing-auth-guard</code> is skipped because <code>APP_GUARD</code> covers routes. <code>@Public()</code> still opts out at runtime.</td></tr>
           <tr><td><code>disabledRules</code></td><td>string[]</td><td>Rule ids turned off for the whole project. Pair each one with an ADR.</td></tr>

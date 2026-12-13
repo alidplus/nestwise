@@ -86,6 +86,37 @@ describe('installer and hook', () => {
     expect(harden).toContain('Migrations on boot');
   });
 
+  it('keeps one domain-first layout and no flat MVP exception', async () => {
+    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+    const read = (rel: string) => readFile(path.join(root, rel), 'utf8');
+    const layout = await read('skill/nestwise/reference/layout.md');
+    const quality = await read('skill/nestwise/reference/quality-floor.md');
+    const init = await read('skill/nestwise/reference/init.md');
+    const skill = await read('skill/nestwise/SKILL.md');
+    const routing = await read('skill/nestwise/reference/routing.md');
+    expect(layout).toContain('src/<subdomain>/<context>/');
+    expect(layout).toContain('public-api.ts');
+    expect(layout).toContain('shared-kernel/');
+    expect(layout).toContain('application/queries/');
+    expect(layout).toContain('infrastructure/persistence/');
+    expect(layout).toContain('even when that subdomain has only one context');
+    expect(quality).not.toContain('Layout by stage');
+    expect(quality).not.toContain('Do not create empty');
+    expect(init).toContain('templates/BUSINESS.md');
+    expect(init).toContain('templates/DOMAIN.md');
+    expect(init).toContain('templates/ARCHITECTURE.md');
+    expect(init).not.toContain('## Product Purpose');
+    expect(init).toContain('layout.md');
+    for (const text of [skill, routing]) {
+      expect(text).toContain('layout.md');
+      expect(text).toContain('Do not flatten a context at MVP');
+    }
+    for (const name of ['scaffold.md', 'shape.md', 'plan.md', 'evolve.md', 'extract.md']) {
+      const body = await read(`skill/nestwise/reference/${name}`);
+      expect(body).toContain('layout.md');
+    }
+  });
+
   it('copies templates without overwriting', async () => {
     const cwd = await mkdtemp(path.join(tmpdir(), 'nestwise-templates-'));
     roots.push(cwd);

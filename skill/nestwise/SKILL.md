@@ -45,7 +45,7 @@ Core principles:
 
 The business stage determines architectural priorities:
 
-- **MVP (Months 0-3):** Modular monolith, proven persistence, minimal abstraction. Ship fast, stay flexible. Optimize for learning and iteration.
+- **MVP (Months 0-3):** Modular monolith, proven persistence, minimal abstraction. The folder skeleton does not change with the stage. Read [reference/layout.md](reference/layout.md). Ship fast, stay flexible. Optimize for learning and iteration.
 - **Growth (Months 3-12):** Harden boundaries, add observability, formalize testing. Scale the team and the codebase together.
 - **Scale (Year 2+):** Optimize hot paths, extract services where justified, add sophisticated patterns. Optimize for reliability and performance.
 
@@ -74,6 +74,7 @@ Routing:
 - **No argument:** read [routing.md](reference/routing.md) and present that menu. Never auto-run a command.
 - **First word `how`:** you MUST follow [reference/how.md](reference/how.md), including `how to`, `how should I`, and `how do I`. Never answer from general knowledge.
 - **Any other command in the table:** load its reference and follow it.
+- **`init`, `shape`, `plan`, `scaffold`, `evolve`, `extract`:** also read [reference/layout.md](reference/layout.md) before naming a path. One skeleton at every stage. Do not flatten a context at MVP.
 - **Otherwise:** general architecture work. Missing BUSINESS.md routes through init. A question whose first word is not `how` is this case, not the teaching command.
 
 After init writes context files, resume immediately without reloading context.

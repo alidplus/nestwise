@@ -52,26 +52,9 @@ Check DOMAIN.md. If this maps to existing contexts, explain the fit. If it needs
 
 ### 4. Plan NestJS Modules
 
-For each context, design the module structure:
+Read [layout.md](layout.md) and design each context on that skeleton. A context is `src/<subdomain>/<context>/`, nested even when the subdomain has only one context. One Nest module at the context root. The subdomain folder is not a module. One folder per aggregate and per use case. The ORM entity is only under `infrastructure/persistence/`.
 
-```
-src/billing/
-├── billing.module.ts
-├── domain/
-│   └── subscription.ts          # invariants, no ORM decorators
-├── application/
-│   ├── open-subscription.service.ts
-│   └── dto/
-│       ├── open-subscription.dto.ts
-│       └── subscription.response.dto.ts
-├── infrastructure/
-│   ├── subscription.orm-entity.ts
-│   └── subscription.repository.ts
-└── presentation/
-    └── billing.controller.ts
-```
-
-Do not add `commands/` and `queries/` folders. That is CQRS, and it is not the default. One application service per use case is enough until reads and writes have diverged and an ADR says so.
+Do not add a command bus, a query bus, or a second read store. That is CQRS, and it is not the default. Reads that do not need the aggregate live in `application/queries/`, which is not CQRS.
 
 **Decision criteria:**
 - **Modular monolith:** Shared DB, in-process calls, deploy together
@@ -81,7 +64,7 @@ Default to modular monolith. Microservices need a business justification, not a 
 
 ### 5. Define Integration Points
 
-Default to an in-process call of the other context's application service, and list that context in `mayImport`. Do it only when this use case cannot commit without the answer.
+Default to an in-process call through the other context's `public-api.ts`, and list that context in `mayImport`. Do it only when this use case cannot commit without the answer. A port and adapter is a decision for this project, recorded as an ADR, not the default inside one monolith.
 
 Use a domain event when the other context should react and this use case must still commit if that reaction fails. Do not add `@nestjs/cqrs`, an event bus, or a broker until that is true, and write the ADR first.
 

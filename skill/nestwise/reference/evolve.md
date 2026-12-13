@@ -10,6 +10,8 @@ The business changed. Update the context files and write the migration plan befo
 
 ## Steps
 
+Read [layout.md](layout.md) before you name a path. A stage change does not relocate files. New capabilities add folders inside the same skeleton. A new language boundary adds a context folder inside the subdomain, after an ADR.
+
 1. **State the change** in business language, against the current `BUSINESS.md`. What was true, what is true now.
 2. **Update `BUSINESS.md`.** Value streams, constraints, non-goals, stage. Keep history in a short "What changed" note with the date, rather than rewriting the past out of existence.
 3. **Update `DOMAIN.md`.** New terms go in the glossary. If a term changed meaning, say so. Move capabilities between contexts only when their consistency boundary moved.

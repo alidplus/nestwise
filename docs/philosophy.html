@@ -23,8 +23,8 @@
       <p>PostgreSQL and TypeORM are the default persistence. Prisma or raw SQL is an ADR that says what TypeORM could not do. Repositories are per aggregate. There is no generic <code>BaseRepository&lt;T&gt;</code>. <code>synchronize: true</code> is for a disposable test database, not for the app.</p>
       <h2>Calls before events, events before CQRS</h2>
       <p>If this use case cannot commit without an answer, call the other context's application service and list it in <code>mayImport</code>. If the other context should react and this use case must still commit when that reaction fails, publish an event and write the ADR. Do not add <code>@nestjs/cqrs</code>, an event bus, or event sourcing because the framework has them.</p>
-      <h2>Stage changes the folders, not the rules</h2>
-      <p>MVP can be one folder per context: controller, service, repository, entity, DTOs. Growth and scale split domain, application, infrastructure, and presentation once there is more than one use case or a real port. Controllers still do not touch repositories. Entities still do not leave the process as HTTP bodies. Validation is on from the first endpoint.</p>
+      <h2>One skeleton at every stage</h2>
+      <p>The same domain-first tree from the first commit: each context nested inside its subdomain, with domain, application, infrastructure, and presentation inside the context. A folder exists only when it has a file. The stage changes how many folders exist, not where a file goes. Controllers still do not touch repositories. Entities still do not leave the process as HTTP bodies. Validation is on from the first endpoint.</p>
       <h2>Tenancy</h2>
       <p>The tenant comes from the authenticated membership. A body field named <code>tenantId</code> is a cross-tenant bug. A global <code>APP_GUARD</code> plus <code>@Public()</code> is the usual Nest shape. Set <code>globalAuthGuard</code> so the checker does not demand <code>@UseGuards</code> on every method.</p>
       <h2>What the checker will not decide</h2>

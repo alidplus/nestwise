@@ -140,6 +140,8 @@ Presentation depends on application. Application depends on domain. Infrastructu
 
 Split when a folder is doing too much: about 12 files in one folder (tests not counted), an aggregate folder above about 8, a glossary term with two meanings, or a context importing three or more others. Those are signals for `decide`, not a silent rewrite.
 
-## What the checker config records today
+## What the checker config records
 
-The current fence still uses `contexts` and `shared`. Set `contexts.<name>.path` to `src/<subdomain>/<context>`. Put `src/platform` in `shared`. Add `src/shared-kernel` only when that folder exists. Subdomain types and presets are not checker keys yet. Record them in `BUSINESS.md`, `DOMAIN.md`, and ADRs so a later config can read them without moving code.
+`nestwise.config.json` (or the `nestwise` fence) keeps `contexts` and `shared`. Set `contexts.<name>.path` to `src/<subdomain>/<context>`. Put `src/platform` in `shared`. Add `layout.sharedKernel` and `src/shared-kernel` to `shared` only when that folder exists.
+
+Schema v2 also stores `layout`, `subdomains` (`type` is `core`, `supporting`, or `generic`), `contexts.<name>.subdomain`, `presets`, `aggregates`, `dependsOn`, and `glossary`. A context in a core subdomain gets `"presets": ["ddd"]`. Supporting and generic contexts omit it unless an ADR turns it on. `mayImport` still loads. A `dependsOn` entry other than `separate-ways` is also an allowed import. The checker does not yet enforce presets, aggregate cards, or which layer a relationship may use. Those rules come later. Write the fields now so the code does not have to move when they do.

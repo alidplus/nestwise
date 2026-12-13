@@ -46,9 +46,21 @@ Read [layout.md](layout.md) before you write a path. Then fill the package templ
 - [templates/DOMAIN.md](../../../templates/DOMAIN.md)
 - [templates/ARCHITECTURE.md](../../../templates/ARCHITECTURE.md)
 
-The same files are what `npx nestwise init --templates` copies. Write them at the project root, filled with this project's answers. The module map follows layout.md: one skeleton, a folder only when it has a file, every context nested inside its subdomain.
+The same files are what `npx nestwise init --templates` copies. Write them at the project root, filled with this project's answers. The Layout section follows layout.md: one skeleton, a folder only when it has a file, every context nested inside its subdomain. Fill that tree from the Subdomains table.
 
-Shared kernel, where a generic subdomain lives, and a port versus a direct `public-api.ts` call are decisions for this project. Ask when the interview or the code has not already answered, and record each answer as an ADR. Do not assume a shared kernel.
+Fill every section the templates now have:
+
+- Domain Vision Statement, in the business's words, about a page at most.
+- Subdomains table. Type is `core`, `supporting`, or `generic`. Which area is core is this project's decision. The suggested default is one core subdomain. Do not assign identity, notifications, or files to a type until the project says so.
+- Each context names its subdomain. Each aggregate is a card: root, members, invariant ids, transaction scope, creation, repository for the root only.
+- Value objects when the project has them. A number is not money.
+- Context map table with a named relationship: `customer-supplier`, `conformist`, `anticorruption-layer`, `shared-kernel`, `separate-ways`, or `open-host`.
+- Glossary rows with a code name and forbidden synonyms.
+- Open Questions for anything still unknown, with the assumed default. Do not write that default as a fact in the other sections.
+
+Also fill `nestwise.config.json` from [templates/nestwise.config.json](../../../templates/nestwise.config.json). `contexts.<name>.path` is `src/<subdomain>/<context>`. A context in a core subdomain gets `"presets": ["ddd"]`. A supporting or generic context omits that preset unless an ADR turns it on. Record a dependency as `dependsOn: [{ "context", "relationship" }]`. `mayImport` still works. `separate-ways` allows no import.
+
+Shared kernel, where a generic subdomain lives, and a port versus a direct `public-api.ts` call are decisions for this project. Ask when the interview or the code has not already answered, and record each answer as an ADR. Do not assume a shared kernel. Add `layout.sharedKernel` only after that ADR.
 
 Write one accepted ADR, at the next free number under `docs/decisions/`, that this project follows layout.md. Use [templates/docs/decisions/0000-template.md](../../../templates/docs/decisions/0000-template.md). Leaving the layout later is `decide`.
 

@@ -48,7 +48,7 @@ Group capabilities into bounded contexts:
 - **Metering:** Usage tracking, quota enforcement
 - **Reporting:** Analytics, dashboards (may be separate if read-heavy)
 
-Check DOMAIN.md. If this maps to existing contexts, explain the fit. If it needs a new context, justify why.
+Check DOMAIN.md. If this maps to existing contexts, explain the fit. If it needs a new context, name its subdomain and type (`core`, `supporting`, or `generic`) and justify why. A new word gets a glossary row with a code name. A new consistency boundary gets an aggregate card with invariant ids. Which subdomain is core, and whether two contexts share a kernel, are this project's decisions.
 
 ### 4. Plan NestJS Modules
 
@@ -64,7 +64,7 @@ Default to modular monolith. Microservices need a business justification, not a 
 
 ### 5. Define Integration Points
 
-Default to an in-process call through the other context's `public-api.ts`, and list that context in `mayImport`. Do it only when this use case cannot commit without the answer. A port and adapter is a decision for this project, recorded as an ADR, not the default inside one monolith.
+Default to an in-process call through the other context's `public-api.ts`. Record it as `dependsOn` with the relationship this project chose (`customer-supplier` when one side supplies the other and they do not share a model). `mayImport` still works. Do it only when this use case cannot commit without the answer. A port and adapter is a decision for this project, recorded as an ADR, not the default inside one monolith.
 
 Use a domain event when the other context should react and this use case must still commit if that reaction fails. Do not add `@nestjs/cqrs`, an event bus, or a broker until that is true, and write the ADR first.
 
@@ -140,9 +140,10 @@ Present the shape as:
 ## Bounded Contexts
 
 ### [Context Name]
+- **Subdomain:** [name] ([core | supporting | generic])
 - **Responsibility:** [What this context owns]
-- **Core Entities:** [Main aggregates]
-- **Integration:** [How it connects to other contexts]
+- **Aggregates:** [Cards: root and invariant ids]
+- **Integration:** [Context-map relationship, or an in-process call through public-api.ts]
 
 ## Module Plan
 

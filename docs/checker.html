@@ -159,7 +159,7 @@ export class SharedModule {}</code></pre></div>
 
       <article class="rule" id="cross-context-import">
         <header><h2>cross-context-import</h2><span class="sev p1">P1</span></header>
-        <p>A relative import from one configured context into another that is not in <code>mayImport</code>, and not under <code>shared</code>. No config means the rule is silent. The longest matching <code>path</code> owns the file.</p>
+        <p>A relative import from one configured context into another that is not in <code>mayImport</code>, and not under <code>shared</code>. A <code>dependsOn</code> entry other than <code>separate-ways</code> counts as <code>mayImport</code>. No config means the rule is silent. The longest matching <code>path</code> owns the file. Which layer that relationship may use is not checked yet.</p>
         <div class="pair">
           <div class="flagged"><h3>Flagged</h3><pre><code>// tenancy.mayImport is []
 import { InvoiceService } from '../billing/invoice.service';</code></pre></div>

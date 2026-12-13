@@ -97,6 +97,9 @@ describe('init config', () => {
     }
 
     const result = await check({ root, quiet: true });
+    expect(initSkeletonFiles(config).map((file) => file.path)).toContain(
+      'src/tenancy/tenancy/tenancy.contract.spec.ts',
+    );
     expect(result.notes).toEqual([]);
     expect(result.findings).toEqual([]);
   });

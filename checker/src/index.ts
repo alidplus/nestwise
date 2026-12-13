@@ -164,9 +164,15 @@ function relativeFile(root: string, file: string): string {
   return rel.replace(/\\/g, '/');
 }
 
+function citesAdr(reason: string | undefined): boolean {
+  if (!reason) return false;
+  return /ADR|docs\/decisions/i.test(reason);
+}
+
 function isIgnored(finding: Finding, config: CheckerConfig): boolean {
   return (config.ignores ?? []).some((ignore) => {
     if (ignore.rule !== finding.rule && ignore.rule !== '*') return false;
+    if (finding.rule === 'multi-aggregate-transaction' && !citesAdr(ignore.reason)) return false;
     if (!ignore.file) return true;
     return finding.file === ignore.file || finding.file.endsWith(ignore.file);
   });

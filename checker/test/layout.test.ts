@@ -41,6 +41,7 @@ const v2: CheckerConfig = {
       path: 'src/billing/billing',
       presets: ['ddd'],
       mayImport: ['tenancy'],
+      dependsOn: [{ context: 'tenancy', relationship: 'customer-supplier' }],
     },
     tenancy: { subdomain: 'tenancy', path: 'src/tenancy/tenancy' },
     identity: {

@@ -34,4 +34,4 @@ Do not invent a type, a rule, a relationship, or a code name. Ask with [modeling
 - Do not add a command bus, a query bus, or a second store. That is CQRS, and it needs an ADR after reads and writes have diverged.
 - Do not add a domain event unless the caller must still commit when the other side fails.
 - Large-scale structure (responsibility layers, knowledge level) stays out unless an ADR asks for it.
-- The checker can see the layout. Whether a boundary is the right one is `critique`, not a rule.
+- The checker enforces the layout, and the model rules in [model-rules.md](model-rules.md) when a context's presets include `ddd`. Whether a boundary is the right one is `critique`, not a rule.

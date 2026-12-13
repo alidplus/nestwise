@@ -35,7 +35,7 @@ export interface ContextDependency {
 }
 
 export interface AggregateConfig {
-  /** ORM class names for this root. The checker does not read them yet. */
+  /** ORM class names for this root. `multi-aggregate-transaction` reads them. */
   orm?: string[];
 }
 
@@ -47,7 +47,7 @@ export interface ContextConfig {
    */
   mayImport?: string[];
   subdomain?: string;
-  /** Preset ids. `ddd` is written on core contexts. Model rules that read it are not enforced yet. */
+  /** Preset ids. `ddd` turns on the model rules for this context. */
   presets?: string[];
   aggregates?: { [aggregateName: string]: AggregateConfig };
   dependsOn?: ContextDependency[];
@@ -74,6 +74,11 @@ export interface CheckerConfig {
     sharedKernel?: string;
     maxFilesPerFolder?: number;
     publicApiFile?: string;
+    /**
+     * Opt in to `primitive-id` on contexts that already use the `ddd` preset.
+     * Off until a project wants branded ids.
+     */
+    primitiveIds?: boolean;
   };
   subdomains?: {
     [name: string]: {
@@ -81,7 +86,7 @@ export interface CheckerConfig {
       path: string;
     };
   };
-  /** Path to the glossary, usually DOMAIN.md. Not read by the checker yet. */
+  /** Path to the glossary, usually DOMAIN.md. `glossary-drift` reads the forbidden-synonym column. */
   glossary?: string;
   /**
    * The app registers a global `APP_GUARD`. Per-route `@UseGuards` is then

@@ -23,7 +23,7 @@ function ids(findings: Finding[]): string[] {
 
 describe('rule catalogue', () => {
   it('ships a high-signal set and stable ids', () => {
-    expect(listRules().length).toBe(32);
+    expect(listRules().length).toBe(43);
     expect(listRules().map((rule) => rule.id)).toEqual(
       expect.arrayContaining([
         'src-layout',
@@ -37,6 +37,17 @@ describe('rule catalogue', () => {
         'platform-domain-free',
         'generic-depends-on-core',
         'subdomain-unclassified',
+        'primitive-money',
+        'primitive-id',
+        'aggregate-construction',
+        'multi-aggregate-transaction',
+        'repository-non-root',
+        'repository-owns-transaction',
+        'glossary-drift',
+        'undeclared-relationship',
+        'relationship-violation',
+        'missing-contract-test',
+        'event-naming',
       ]),
     );
     expect(new Set(rules.map((rule) => rule.id)).size).toBe(rules.length);

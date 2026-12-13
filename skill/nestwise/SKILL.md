@@ -80,7 +80,7 @@ Routing:
 
 After init writes context files, resume immediately without reloading context.
 
-**Check:** `npx nestwise check [--github] [--json] [--config <path>]` runs static analysis and reports architecture violations with severities (P0-P3) and file/line locations. Exit code 2 when any finding exists, so CI fails. It does not rewrite code. Hooks print the same findings and always exit 0.
+**Check:** `npx nestwise check [--github] [--json] [--config <path>]` runs static analysis and reports architecture violations with severities (P0-P3) and file/line locations. Exit code 2 when any finding exists, so CI fails. It does not rewrite code. Hooks print the same findings and always exit 0. Layout rules run when `subdomains` is present. Model rules in [reference/model-rules.md](reference/model-rules.md) run only for a context whose presets include `ddd`.
 
 **Hooks:** `/nestwise hooks <on|off|status>` manages the architecture checker hook for this project (auto-runs after TypeScript edits and surfaces findings). Load [reference/hooks.md](reference/hooks.md) when the user invokes it.
 

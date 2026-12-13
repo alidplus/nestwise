@@ -79,7 +79,7 @@ npx nestwise hooks off</code></pre>
       <pre><code>/nestwise init</code></pre>
 
       <h3>shape</h3>
-      <p>Input: a business idea or a fuzzy feature. Output: capabilities, bounded contexts, a module plan (not CQRS folders), how contexts talk (in-process call by default), a phased roadmap whose first phase still validates input, and the ADRs that are actually needed. Asks before coding.</p>
+      <p>Input: a business idea or a fuzzy feature. Output: capabilities, bounded contexts, a module plan on the domain-first skeleton, how contexts talk (in-process call through <code>public-api.ts</code> by default), a phased roadmap whose first phase still validates input, and the ADRs that are actually needed. Reads may live in <code>application/queries</code>. A command bus or a second store is CQRS, and it is not the default. Asks before coding.</p>
       <pre><code>/nestwise shape
 Multi-tenant booking for independent barbershops. A shop has barbers and services. A client books a slot and pays a deposit. Two clients must not hold the same barber at the same time.</code></pre>
       <pre><code>/nestwise shape

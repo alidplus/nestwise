@@ -54,7 +54,7 @@ The examples below are one product: a multi-tenant app where shops book barbers,
 
 ### shape
 
-Takes a business idea or a fuzzy feature and writes capabilities, bounded contexts, a module plan, and a roadmap from MVP to scale. It asks before any code. The default is a modular monolith, not CQRS folders.
+Takes a business idea or a fuzzy feature and writes capabilities, bounded contexts, a module plan, and a roadmap from MVP to scale. It asks before any code. The default is a modular monolith on one domain-first skeleton. Reads may live in `application/queries`. A command bus or a second store is CQRS, and it is not the default.
 
 ```
 /nestwise shape

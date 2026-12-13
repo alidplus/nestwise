@@ -8,18 +8,21 @@ Modular monolith unless an ADR says otherwise. NestJS version, process model (on
 
 ## Module Map
 
+Follow `skill/nestwise/reference/layout.md` (the installed skill's `reference/layout.md`). One skeleton at every stage. A folder exists only when it has a file. Every context is nested inside its subdomain, even when it is the only one. `shared-kernel/` appears only after an ADR. This tree is the project's real one:
+
 ```text
 src/
   main.ts
   app.module.ts
-  config/                 # ConfigModule only. @Global() lives here.
-  shared/                 # Domain-free kernel: ids, tenant decorator.
-  <context>/
-    <context>.module.ts
-    domain/
-    application/
-    infrastructure/
-    presentation/
+  platform/                 # config, database, http, health. No domain words.
+  <subdomain>/
+    <context>/
+      <context>.module.ts
+      public-api.ts
+      domain/
+      application/
+      infrastructure/
+      presentation/
 ```
 
 ## Dependency Rules
@@ -27,12 +30,12 @@ src/
 1. Presentation depends on application.
 2. Application depends on domain.
 3. Infrastructure depends on domain ports. Domain does not import infrastructure.
-4. A context imports another context only when `mayImport` allows it, and then only its application service.
+4. A context imports another context only when `mayImport` allows it, and then only that context's `public-api.ts`.
 5. No `forwardRef` to paper over a cycle.
 
 ## Persistence
 
-Chosen tool and why (see the ADR). Repository per aggregate. Transactions wrap every multi-write use case. Migrations live in [path] and are forward-only.
+Chosen tool and why (see the ADR). Repository per aggregate, port in `domain/<aggregate>/`, adapter in `infrastructure/persistence/`. Transactions wrap every multi-write use case. Migrations live in `platform/database/migrations` and are forward-only.
 
 ## Validation and DTOs
 
@@ -48,7 +51,7 @@ How the actor is established. Prefer one global `APP_GUARD` plus `@Public()` for
 
 ## Config
 
-`ConfigModule` with a validated schema. `process.env` appears only in `src/config`.
+`ConfigModule` with a validated schema. `process.env` appears only in `platform/config`.
 
 ## Testing
 
@@ -74,10 +77,10 @@ Known violations, with file paths. Empty if the code matches this document.
 
 ```nestwise
 {
-  "shared": ["src/shared", "src/config"],
+  "shared": ["src/platform"],
   "globalAuthGuard": false,
   "contexts": {
-    "example": { "path": "src/example", "mayImport": [] }
+    "billing": { "path": "src/billing/billing", "mayImport": [] }
   }
 }
 ```

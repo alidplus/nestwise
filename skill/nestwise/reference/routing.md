@@ -40,3 +40,4 @@ Pick from what is already true:
 - Context files exist and the user described a new capability: offer `shape` when the boundary is unclear, `plan` when it is clear.
 - The user pointed at existing code and asked if it is any good: `critique` for fit, `audit` for defects.
 - The first word is `how` (`how to`, `how should I`, `how do I`): follow [how.md](how.md). Do not start the work. Do not answer from general knowledge.
+- `init`, `shape`, `plan`, `scaffold`, `evolve`, and `extract` also follow [layout.md](layout.md). One skeleton at every stage. Do not flatten a context at MVP.

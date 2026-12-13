@@ -118,32 +118,9 @@ These patterns are always wrong. No business requirement justifies them. If you 
 
 Follow these defaults unless ARCHITECTURE.md says otherwise:
 
-### Layout by stage
+### Layout
 
-MVP, as recorded in BUSINESS.md: one folder per bounded context. A controller, an application service, a repository, an ORM entity, and DTOs are enough. Do not create empty `domain/`, `application/`, `infrastructure/`, and `presentation/` trees for a context with one use case.
-
-Growth and Scale: use the layers below once a context has more than one use case or a real port (payments, mail). The dependency rule does not change with the folder names.
-
-### File Structure
-
-```
-src/[context]/
-├── [context].module.ts       # Module definition
-├── domain/                   # Entities, domain services, value objects
-│   ├── [entity].entity.ts
-│   ├── [entity].service.ts   # Domain logic
-│   └── events/
-│       └── [event].event.ts
-├── application/              # Use cases, DTOs
-│   ├── [usecase].service.ts  # Application service
-│   ├── dto/
-│   │   ├── [request].dto.ts
-│   │   └── [response].dto.ts
-├── infrastructure/           # Persistence, external adapters
-│   └── [entity].repository.ts
-└── presentation/             # Controllers, resolvers
-    └── [context].controller.ts
-```
+One skeleton at every stage. Read [layout.md](layout.md). A folder exists only when it has a file. The stage changes how many folders exist, not where a file goes. Do not flatten a context at MVP.
 
 ### Dependency Rules
 
@@ -160,7 +137,7 @@ No other arrows. Infrastructure implements domain ports (injection tokens). Doma
   imports: [TypeOrmModule.forFeature([Entity]), ConfigModule],
   providers: [DomainService, ApplicationService, Repository],
   controllers: [Controller],
-  exports: [ApplicationService], // Only application services, never repositories
+  exports: [ApplicationService], // Only what public-api.ts names, never repositories
 })
 export class FeatureModule {}
 ```

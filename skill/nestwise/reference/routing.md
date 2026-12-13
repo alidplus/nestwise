@@ -24,6 +24,9 @@ Change
   extract   Reverse-engineer context files from a NestJS repo
   document  Refresh ARCHITECTURE.md from the code
 
+Learn
+  how       Answer a question for this project. Do not edit files.
+
 Checker
   check     npx nestwise check
   hooks     on | off | status
@@ -34,3 +37,4 @@ Pick from what is already true:
 - No `BUSINESS.md`: offer `init`. If there is already a NestJS app, offer `extract` instead.
 - Context files exist and the user described a new capability: offer `shape` when the boundary is unclear, `plan` when it is clear.
 - The user pointed at existing code and asked if it is any good: `critique` for fit, `audit` for defects.
+- The user asked how to do something, or which command to run next: `how`. Do not start the work.

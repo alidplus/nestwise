@@ -41,13 +41,14 @@ Then, in the agent, `/nestwise shape` fills the business into bounded contexts. 
 | `/nestwise evolve` | A business change becomes updated context files and a migration plan. |
 | `/nestwise extract` | Reverse-engineer the three context files from an existing NestJS repo. |
 | `/nestwise document` | Refresh `ARCHITECTURE.md` from the current modules. |
+| `/nestwise how` | Answer a question for this project. Does not edit code or context files. |
 | `/nestwise check` | Same as `npx nestwise check`. AST rules. Exit 2 when CI should fail. |
 | `/nestwise hooks` | `on`, `off`, or `status`. Findings after edits. The hook exits 0. |
 | `npx nestwise install` | Copy the skill into the tools it finds and wire hooks. |
 | `npx nestwise update` | Re-copy the skill into tools that already have it. Does not refresh hooks. |
 | `npx nestwise init --templates` | Copy the blank context files. The interview still happens in `/nestwise init`. |
 
-Only the first word after `/nestwise` is the command. After `hooks`, `on`, `off`, and `status` are reserved. Every other word is free text for that command. If the first word is not a command, the agent treats the request as general architecture work and routes through `init` when `BUSINESS.md` is missing.
+Only the first word after `/nestwise` is the command. `how` is one of those words, so `/nestwise how should I ask nestwise to add swagger?` is the teaching command, not free text. After `hooks`, `on`, `off`, and `status` are reserved. Every other word is free text for that command. If the first word is not a command, the agent treats the request as general architecture work and routes through `init` when `BUSINESS.md` is missing.
 
 The examples below are one product: a multi-tenant app where shops book barbers, services, and deposits, and two clients cannot hold the same barber at once. Checker flags, hooks, and the CLI are on the [Commands](https://alidplus.github.io/nestwise/commands.html) page.
 
@@ -230,6 +231,25 @@ Refreshes `ARCHITECTURE.md` and the allowed-import config from the current modul
 ```
 /nestwise document
 The module map is stale after the gift-card context landed.
+```
+
+### how
+
+Answers a how-to question from this project's context files, ADRs, and Nestwise rules, then names the next command. It explains the idea briefly and does not edit code or context files. If the question needs an ADR or contradicts one, it says so instead of approving the change.
+
+```
+/nestwise how
+How should I ask Nestwise to add Swagger for the booking API?
+```
+
+```
+/nestwise how
+How do I add CQRS to bookings?
+```
+
+```
+/nestwise how
+How should a booking talk to billing?
 ```
 
 Context files and their fields: [Context](https://alidplus.github.io/nestwise/context.html).

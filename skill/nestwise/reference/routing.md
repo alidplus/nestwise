@@ -13,7 +13,7 @@ Foundation
 
 Build
   plan      Feature → a change plan that respects the architecture
-  scaffold  Generate a module, DTOs, and tests from that plan
+  scaffold  Build whatever the plan names, including a Dockerfile or compose file
   decide    Write an ADR
 
 Review
@@ -21,7 +21,7 @@ Review
   audit     P0–P3 technical findings
 
 Change
-  harden    Validation, authz, transactions, idempotency, errors
+  harden    A module, or a runtime target such as the container setup
   evolve    Business change → docs and a migration plan
   extract   Reverse-engineer context files from a NestJS repo
   document  Refresh ARCHITECTURE.md from the code

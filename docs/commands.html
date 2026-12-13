@@ -97,13 +97,13 @@ Record a no-show and keep the deposit when the client misses the slot.</code></p
 A barber marks the service complete and the booking closes.</code></pre>
 
       <h3>scaffold</h3>
-      <p>Input: an entity or use case named by <code>plan</code>. Output: module, domain type, application service, request DTO with validators, response DTO, repository, controller, and a unit test that fails when the invariant is removed. Then run <code>npx nestwise check</code> and fix P0 and P1.</p>
+      <p>Input: whatever an approved <code>plan</code> names. A feature becomes a module, domain type, application service, request DTO with validators, response DTO, repository, controller, and a unit test that fails when the invariant is removed. Infra becomes the Dockerfile, <code>.dockerignore</code>, compose file, CI workflow, health endpoint, config entry, or migration from that plan. Then run <code>npx nestwise check</code> and fix P0 and P1. No Prisma, CQRS, or second process.</p>
       <pre><code>/nestwise scaffold
 Booking in the bookings context. A barber cannot have two bookings that overlap.</code></pre>
       <pre><code>/nestwise scaffold
 Deposit on a booking. Copy the amount from the service price at the time of booking.</code></pre>
       <pre><code>/nestwise scaffold
-Service in the catalog context, with name, duration, and price in cents.</code></pre>
+The container plan: Dockerfile, .dockerignore, and compose for one NestJS process next to PostgreSQL. Pinned base image, non-root, no secrets in the image.</code></pre>
 
       <h3>critique</h3>
       <p>Score the architecture against the business: stage fit, context boundaries, and whether CQRS or microservices showed up without an ADR. This is not the lint pass.</p>
@@ -120,12 +120,12 @@ Does the module map still match shops that take deposits and sell gift cards?</c
 The deposit webhook and the booking overlap check.</code></pre>
 
       <h3>harden</h3>
-      <p>Add the missing guards, DTO decorators, transactions, idempotency, and error mapping on a target that already has a shape. Does not redesign the contexts.</p>
+      <p>Add the missing guards, DTO decorators, transactions, idempotency, and error mapping on a module that already has a shape. A deployment target, such as the container setup, gets the runtime checklist: non-root, no secrets in the image or compose file, graceful shutdown, healthcheck, pinned tags, and the migration-on-boot race. Does not redesign the contexts.</p>
       <pre><code>/nestwise harden src/bookings</code></pre>
       <pre><code>/nestwise harden
 The deposit capture webhook. Clients retry it.</code></pre>
       <pre><code>/nestwise harden
-POST /bookings, including the no-double-booking rule.</code></pre>
+The container setup. Non-root, healthcheck, and shutdown on SIGTERM.</code></pre>
 
       <h3>extract</h3>
       <p>Read an existing NestJS repo and write the three context files from the code, including drift. Use this instead of <code>init</code> when the app already exists.</p>
@@ -160,7 +160,7 @@ JWT access tokens versus server-side sessions for shop staff.</code></pre>
 Prisma instead of TypeORM for the booking service.</code></pre>
 
       <h3>how</h3>
-      <p>The first word is <code>how</code>, including <code>how to</code>, <code>how should I</code>, and <code>how do I</code>. Read the context files, ADRs, and the code the question touches. Look up current facts when the topic needs them. The output is an ordered chain of pasteable <code>/nestwise &lt;command&gt; &lt;full prompt&gt;</code> lines, each with what it changes, why it is next, and what to verify. Do not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, <code>decide</code> is first.</p>
+      <p>The first word is <code>how</code>, including <code>how to</code>, <code>how should I</code>, and <code>how do I</code>. Read the context files, ADRs, and the code the question touches. Look up current facts when the topic needs them. Before naming a command, confirm that command's reference covers the step. The output is an ordered chain of pasteable <code>/nestwise &lt;command&gt; &lt;full prompt&gt;</code> lines, each with what it changes, why it is next, and what to verify. A Dockerfile the plan names is a <code>scaffold</code> step, then <code>harden</code> on the container. Do not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, <code>decide</code> is first. Name a gap only when no command covers the topic.</p>
       <pre><code>/nestwise how to dockerize this project?</code></pre>
       <pre><code>/nestwise how should I ask nestwise to add swagger for the booking API?</code></pre>
       <pre><code>/nestwise how do I add CQRS to bookings?</code></pre>

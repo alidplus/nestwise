@@ -30,7 +30,9 @@ The main output is always an ordered chain of ready-to-paste lines:
 /nestwise <command> <full prompt>
 ```
 
-Use whichever commands apply: `decide`, `plan`, `scaffold`, `harden`, `evolve`, `extract`, `document`, `check`, and the others in the skill table. For each step, in this order:
+Use whichever commands apply: `decide`, `plan`, `scaffold`, `harden`, `evolve`, `extract`, `document`, `check`, and the others in the skill table. Before you name a command, open its reference and confirm that file covers the step. `scaffold` covers every file an approved plan names, including a Dockerfile, compose file, CI workflow, health endpoint, config entry, and migration. `harden` covers a module and a deployment or runtime target such as the container setup. Do not name a command whose reference does not cover the step.
+
+For each step, in this order:
 
 1. The exact prompt, using this project's names, contexts, and constraints.
 2. What that command produces or changes.
@@ -41,7 +43,7 @@ Then the pitfalls: what goes wrong if they skip a step, and which checker rules 
 
 Ask one or two clarifying questions only when the answer would change the chain (which context owns the write, or whether the business itself changed). Otherwise do not stall.
 
-If no Nestwise command fully covers the topic, say that in one sentence, still give the closest chain (usually `plan`, plus `decide` when the default is being left), and name the gap.
+If the topic is outside every command, say that in one sentence, still give the closest chain (usually `plan`, plus `decide` when the default is being left), and name the gap. Do not use that fallback for a Dockerfile, a compose file, or any other artifact `scaffold` or `harden` already covers.
 
 End by offering the first command. Do not run it.
 
@@ -53,27 +55,37 @@ CQRS, event sourcing, a second process, a different ORM, or anything `ARCHITECTU
 
 Question: `/nestwise how to dockerize this project?`
 
-What was read: `BUSINESS.md` (ChairTime, multi-tenant shop booking, stage MVP), `ARCHITECTURE.md` (one NestJS process, TypeORM, PostgreSQL, contexts Shop and Booking, `SWAGGER_ENABLED` unset), `docs/decisions/0001-modular-monolith.md` (do not split Shop and Booking), `nestwise.config.json` (`Booking` may import `Shop`). Code: one `main.ts`, one database URL. Docker docs consulted for a multi-stage image and a non-root user (cite the Dockerfile reference you actually opened).
+References checked before naming commands: [plan.md](plan.md) names the files and does not write them, [scaffold.md](scaffold.md) writes a Dockerfile and compose file, [harden.md](harden.md) accepts the container setup, [document.md](document.md) refreshes `ARCHITECTURE.md`.
+
+What was read: `BUSINESS.md` (ChairTime, multi-tenant shop booking, stage MVP), `ARCHITECTURE.md` (one NestJS process, TypeORM, PostgreSQL, contexts Shop and Booking, `SWAGGER_ENABLED` unset), `docs/decisions/0001-modular-monolith.md` (do not split Shop and Booking), `nestwise.config.json` (`Booking` may import `Shop`). Code: one `main.ts`, one database URL, and TypeORM already sets `migrationsRun: true`. Docker docs consulted for a multi-stage image and a non-root user (cite the Dockerfile reference you actually opened).
 
 Chain:
 
-1. `/nestwise plan Run ChairTime as one container next to PostgreSQL. Multi-stage image, non-root, migrations on boot, secrets only from the environment. SWAGGER_ENABLED stays unset. Do not split Shop and Booking into separate processes.`
-   - Produces a change plan: Dockerfile, compose file, config for `DATABASE_URL`, and where migrations run. It does not add a second deployable.
+1. `/nestwise plan Run ChairTime as one container next to PostgreSQL. Multi-stage image, non-root, secrets only from the environment. Keep migrationsRun: true. SWAGGER_ENABLED stays unset. Do not split Shop and Booking into separate processes.`
+   - Produces a change plan: Dockerfile, `.dockerignore`, compose file, config for `DATABASE_URL`, and a health route. It does not add a second deployable, and it does not replace `migrationsRun`.
    - First, because the deploy shape is a change to the existing monolith. Splitting processes would contradict ADR 0001, so `decide` is not the next step unless the user rejects that ADR.
    - Verify the plan names one process, no `synchronize: true`, and no secret in the image. Rules: `typeorm-synchronize`, `hardcoded-secret`, `process-env-outside-config`.
 
-2. `/nestwise document Record the single container, the Postgres dependency, and that Shop and Booking stay in one process.`
+2. `/nestwise scaffold Write the container files the plan names for ChairTime: Dockerfile, .dockerignore, and compose with one app service next to PostgreSQL. Multi-stage build, pinned base image, non-root user. .dockerignore excludes .env*. DATABASE_URL comes from the config module. Leave migrationsRun: true. SWAGGER_ENABLED stays unset. Do not add a second process for Shop or Booking.`
+   - Writes those files, and a health route if the plan named one. This is the command that builds the plan.
+   - After the plan, so the files match an approved shape.
+   - Verify the image has no secret layer, the user is non-root, and `.dockerignore` lists `.env*`. Then `npx nestwise check`. Rules: `hardcoded-secret`, `process-env-outside-config`.
+
+3. `/nestwise harden The container setup. Non-root user, no secrets in image layers or compose, enableShutdownHooks for SIGTERM, healthcheck, pinned tags, restart policy and a memory limit. migrationsRun stays true. Note the boot race if a second replica is ever added, and do not change it.`
+   - Checks the runtime of the files scaffold wrote. It does not split the process.
+   - After scaffold, because there is no container to harden before the files exist.
+   - Verify `enableShutdownHooks`, the healthcheck, and that the migration note does not turn into a second migrator.
+
+4. `/nestwise check`
+   - Runs the AST rules on the tree after the TypeScript from scaffold and harden exists.
+   - After those edits, and before the docs claim the image is done.
+   - Exit 0. Any P0 or P1 is fixed first.
+
+5. `/nestwise document Record the single container, the Postgres dependency, migrationsRun on boot, and that Shop and Booking stay in one process.`
    - Updates `ARCHITECTURE.md` so the next session does not invent a microservice.
-   - After the plan, so the doc matches the decision rather than a guess.
+   - Last, so the doc matches the files that were written.
    - Verify the Drift section stays empty of a second process.
 
-3. `/nestwise check`
-   - Runs the AST rules on the tree after the files from the plan exist.
-   - Last, because there is nothing to check until the plan has been implemented.
-   - Exit 0. Any P0 or P1 is fixed before the image is treated as done.
-
 Pitfall: a compose file that starts Shop and Booking as two services bypasses `mayImport` and ADR 0001. `cross-context-import` will not see a network call. That split needs `decide` first, and this command does not approve it.
-
-No Nestwise command writes the Dockerfile. The gap is the implementation after `plan`. The chain above is the closest coverage.
 
 Offer: run the `plan` prompt, or stop.

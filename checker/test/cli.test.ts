@@ -63,9 +63,27 @@ describe('installer and hook', () => {
     }
     expect(how).toContain('ChairTime');
     expect(how).toContain('/nestwise plan Run ChairTime as one container next to PostgreSQL');
+    expect(how).toContain('migrationsRun: true');
+    expect(how).toContain('/nestwise scaffold Write the container files');
+    expect(how).toContain('/nestwise harden The container setup');
+    expect(how).toContain('Before you name a command, open its reference');
+    expect(how).not.toContain('No Nestwise command writes the Dockerfile');
     expect(how).toContain('Never answer from general knowledge');
     expect(how).toContain('Never write a generic tutorial');
     expect(how).toContain('Never dump code');
+
+    const scaffold = await readFile(path.join(root, 'skill/nestwise/reference/scaffold.md'), 'utf8');
+    expect(scaffold).toContain('Dockerfile');
+    expect(scaffold).toContain('.dockerignore');
+    expect(scaffold).toContain('hardcoded-secret');
+    expect(scaffold).toContain('non-root');
+    expect(scaffold).toContain('.env*');
+    expect(scaffold).toContain('Do not introduce Prisma, CQRS, or a microservice.');
+
+    const harden = await readFile(path.join(root, 'skill/nestwise/reference/harden.md'), 'utf8');
+    expect(harden).toContain('container setup');
+    expect(harden).toContain('enableShutdownHooks');
+    expect(harden).toContain('Migrations on boot');
   });
 
   it('copies templates without overwriting', async () => {

@@ -1,15 +1,20 @@
 # Scaffold
 
-Generate a module, entity, DTOs, and tests that follow `ARCHITECTURE.md` and [quality-floor.md](quality-floor.md).
+`scaffold [target]` implements whatever an approved `plan` (or an obvious small addition) names. That includes a feature module and the project or infra artifacts the plan lists: a Dockerfile, `.dockerignore`, compose file, CI workflow, health or readiness endpoint, config schema entry, migration script, and anything similar.
+
+Follow `ARCHITECTURE.md` and [quality-floor.md](quality-floor.md). Do not introduce Prisma, CQRS, or a microservice. Those are ADR decisions (`decide`), not a scaffold.
 
 ## When to use
 
 - `plan` (or an obvious small addition) has named the files
 - The user asks to add an entity, module, or endpoint
+- The user asks to add the Dockerfile, compose file, workflow, health endpoint, config entry, or migration the plan already approved
 
 ## Before writing
 
-Load the quality floor. Match the persistence, validation, and layering already recorded in `ARCHITECTURE.md`. Do not introduce Prisma, CQRS, or a microservice in a scaffold. Those are ADR decisions.
+Load the quality floor. Match the persistence, validation, and layering already recorded in `ARCHITECTURE.md`.
+
+## Feature modules
 
 Default shape, adjusted to the paths in `ARCHITECTURE.md`:
 
@@ -38,9 +43,20 @@ src/<context>/
 - Domain invariants live in the domain type or domain service and have a unit test that fails when the invariant is broken.
 - Imports stay inside the context, plus `mayImport` and `shared` from `nestwise.config.json`.
 
+## Infra artifacts
+
+Write only what the plan names. Follow `ARCHITECTURE.md` and that plan.
+
+- No secret in an image, a compose file, or a workflow. The checker rule is `hardcoded-secret`. Configuration is read through the config module. No `process.env` in new TypeScript.
+- Do not add a deployable or split a process. A second service, a worker process, or a split of two contexts needs a `decide` ADR first.
+- Pin the base image by tag. Run the process as a non-root user.
+- `.dockerignore` excludes `.env*`.
+- A health or readiness route follows the same controller rules as any other route: DTO in, response DTO out, guard unless `ARCHITECTURE.md` marks it public.
+- Keep a migration strategy the code already has, such as `migrationsRun: true`. Do not add a second migrator beside it.
+
 ## After writing
 
-Run `npx nestwise check` on the new folder. Fix every P0 and P1 before handing back. Tell the user what was generated and which command proves it (`check`, plus the unit test command from `ARCHITECTURE.md`).
+Run `npx nestwise check` on the paths you wrote. Fix every P0 and P1 before handing back. Tell the user what was generated and which command proves it (`check`, plus the unit test command from `ARCHITECTURE.md` when the target is a module).
 
 ## Do not
 

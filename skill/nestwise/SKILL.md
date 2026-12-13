@@ -58,10 +58,10 @@ Choose the mode from the actual business stage, not aspiration. Record it in BUS
 | `init` | Foundation | Interview user, write context files (BUSINESS.md, DOMAIN.md, ARCHITECTURE.md) | [reference/init.md](reference/init.md) |
 | `shape` | Foundation | Business idea → capabilities → bounded contexts → module plan + roadmap | [reference/shape.md](reference/shape.md) |
 | `plan [feature]` | Development | Feature request → change plan respecting architecture + ADRs | [reference/plan.md](reference/plan.md) |
-| `scaffold [entity]` | Development | Generate module/entity/DTOs/tests following conventions | [reference/scaffold.md](reference/scaffold.md) |
+| `scaffold [target]` | Development | Implement whatever an approved plan names: a feature module, or infra such as a Dockerfile, compose file, CI workflow, health endpoint, config entry, or migration | [reference/scaffold.md](reference/scaffold.md) |
 | `critique [target]` | Evaluation | Scored architecture review vs. business needs | [reference/critique.md](reference/critique.md) |
 | `audit [target]` | Evaluation | P0-P3 findings: security, validation, transactions, testing, performance | [reference/audit.md](reference/audit.md) |
-| `harden [target]` | Hardening | Add security, validation, authz, idempotency, transactions, error handling | [reference/harden.md](reference/harden.md) |
+| `harden [target]` | Hardening | Production-harden a module or a deployment target such as the container setup | [reference/harden.md](reference/harden.md) |
 | `extract [target]` | Maintenance | Reverse-engineer context files from existing NestJS codebase | [reference/extract.md](reference/extract.md) |
 | `document [target]` | Maintenance | Generate/update ARCHITECTURE.md from current code | [reference/document.md](reference/document.md) |
 | `evolve [change]` | Maintenance | Update context files + provide migration plan for business changes | [reference/evolve.md](reference/evolve.md) |

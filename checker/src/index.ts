@@ -4,6 +4,7 @@ import { Project } from 'ts-morph';
 import { globby } from 'globby';
 import chalk from 'chalk';
 import { rules } from './rules/index.js';
+import { normalizeConfig } from './config.js';
 import type { CheckerConfig, Finding, Severity } from './types.js';
 
 export interface CheckOptions {
@@ -96,7 +97,7 @@ export function loadConfig(root: string, configPath?: string): CheckerConfig {
   for (const candidate of candidates) {
     if (!existsSync(candidate)) continue;
     try {
-      return JSON.parse(readFileSync(candidate, 'utf8')) as CheckerConfig;
+      return normalizeConfig(JSON.parse(readFileSync(candidate, 'utf8')) as CheckerConfig);
     } catch {
       return {};
     }
@@ -109,7 +110,7 @@ export function loadConfig(root: string, configPath?: string): CheckerConfig {
   if (existsSync(pkgPath)) {
     try {
       const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { nestwise?: CheckerConfig };
-      if (pkg.nestwise) return pkg.nestwise;
+      if (pkg.nestwise) return normalizeConfig(pkg.nestwise);
     } catch {
       return {};
     }
@@ -125,7 +126,7 @@ function configFromArchitecture(root: string): CheckerConfig | undefined {
   const match = text.match(/```nestwise\s*\n([\s\S]*?)```/);
   if (!match) return undefined;
   try {
-    return JSON.parse(match[1]) as CheckerConfig;
+    return normalizeConfig(JSON.parse(match[1]) as CheckerConfig);
   } catch {
     return undefined;
   }

@@ -6,9 +6,9 @@
 
 Modular monolith unless an ADR says otherwise. NestJS version, process model (one deployable), and the growth stage this shape is for.
 
-## Module Map
+## Layout
 
-Follow `skill/nestwise/reference/layout.md` (the installed skill's `reference/layout.md`). One skeleton at every stage. A folder exists only when it has a file. Every context is nested inside its subdomain, even when it is the only one. `shared-kernel/` appears only after an ADR. This tree is the project's real one:
+Follow `skill/nestwise/reference/layout.md` (the installed skill's `reference/layout.md`). One skeleton at every stage. A folder exists only when it has a file. Every context is nested inside its subdomain, even when it is the only one. `shared-kernel/` appears only after an ADR. Fill this tree from the Subdomains table in BUSINESS.md. This tree is the project's real one:
 
 ```text
 src/
@@ -77,10 +77,28 @@ Known violations, with file paths. Empty if the code matches this document.
 
 ```nestwise
 {
+  "layout": {
+    "platform": "src/platform",
+    "maxFilesPerFolder": 12,
+    "publicApiFile": "public-api.ts"
+  },
   "shared": ["src/platform"],
-  "globalAuthGuard": false,
+  "subdomains": {
+    "billing": { "type": "core", "path": "src/billing" }
+  },
   "contexts": {
-    "billing": { "path": "src/billing/billing", "mayImport": [] }
-  }
+    "billing": {
+      "subdomain": "billing",
+      "path": "src/billing/billing",
+      "presets": ["ddd"],
+      "aggregates": { "Invoice": { "orm": ["InvoiceOrmEntity"] } },
+      "mayImport": [],
+      "dependsOn": []
+    }
+  },
+  "glossary": "DOMAIN.md",
+  "globalAuthGuard": false
 }
 ```
+
+`mayImport` still loads on its own. `dependsOn` is the named form: `{ "context", "relationship" }`. A relationship other than `separate-ways` is also an allowed import. Add `layout.sharedKernel` only after an ADR creates that folder. The `ddd` preset is on for a context in a core subdomain, and off for supporting and generic contexts unless an ADR turns it on. The checker stores these fields. It does not enforce presets, aggregates, or relationship layers yet.

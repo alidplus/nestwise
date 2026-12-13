@@ -479,10 +479,67 @@ describe('check() on a project', () => {
 
     const loaded = loadConfig(root);
     expect(loaded.contexts?.tenancy?.path).toBe('src/tenancy');
+    expect(loaded.contexts?.tenancy?.mayImport).toEqual([]);
+    expect(loaded.subdomains).toBeUndefined();
 
     const result = await check({ root, quiet: true });
     expect(result.findings.map((finding) => finding.rule)).toContain('cross-context-import');
     expect(result.findings.some((finding) => finding.file.endsWith('.spec.ts'))).toBe(false);
+  });
+
+  it('loads config schema v2 and still allows a dependsOn import', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'nestwise-v2-'));
+    roots.push(root);
+    await mkdir(path.join(root, 'src', 'billing', 'billing'), { recursive: true });
+    await mkdir(path.join(root, 'src', 'tenancy', 'tenancy'), { recursive: true });
+    await writeFile(
+      path.join(root, 'nestwise.config.json'),
+      JSON.stringify({
+        layout: { platform: 'src/platform', maxFilesPerFolder: 12, publicApiFile: 'public-api.ts' },
+        shared: ['src/platform'],
+        glossary: 'DOMAIN.md',
+        subdomains: {
+          billing: { type: 'core', path: 'src/billing' },
+          tenancy: { type: 'supporting', path: 'src/tenancy' },
+        },
+        contexts: {
+          billing: {
+            subdomain: 'billing',
+            path: 'src/billing/billing',
+            presets: ['ddd'],
+            aggregates: { Invoice: { orm: ['InvoiceOrmEntity'] } },
+            dependsOn: [{ context: 'tenancy', relationship: 'customer-supplier' }],
+          },
+          tenancy: {
+            subdomain: 'tenancy',
+            path: 'src/tenancy/tenancy',
+            dependsOn: [{ context: 'billing', relationship: 'separate-ways' }],
+          },
+        },
+      }),
+    );
+    await writeFile(
+      path.join(root, 'src', 'billing', 'billing', 'issue-invoice.ts'),
+      `import { Tenant } from '../../tenancy/tenancy/tenant';\nexport class IssueInvoice {}\n`,
+    );
+    await writeFile(
+      path.join(root, 'src', 'tenancy', 'tenancy', 'open-tenant.ts'),
+      `import { Invoice } from '../../billing/billing/invoice';\nexport class OpenTenant {}\n`,
+    );
+
+    const loaded = loadConfig(root);
+    expect(loaded.layout?.publicApiFile).toBe('public-api.ts');
+    expect(loaded.subdomains?.billing?.type).toBe('core');
+    expect(loaded.contexts?.billing?.presets).toEqual(['ddd']);
+    expect(loaded.contexts?.billing?.aggregates?.Invoice?.orm).toEqual(['InvoiceOrmEntity']);
+    expect(loaded.contexts?.billing?.dependsOn?.[0]?.relationship).toBe('customer-supplier');
+    expect(loaded.contexts?.billing?.mayImport).toEqual(['tenancy']);
+    expect(loaded.contexts?.tenancy?.mayImport).toBeUndefined();
+    expect(loaded.glossary).toBe('DOMAIN.md');
+
+    const result = await check({ root, quiet: true });
+    const crossed = result.findings.filter((finding) => finding.rule === 'cross-context-import');
+    expect(crossed.map((finding) => finding.file)).toEqual(['src/tenancy/tenancy/open-tenant.ts']);
   });
 
   it('stays quiet on a small conventional module', async () => {

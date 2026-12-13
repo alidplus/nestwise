@@ -16,7 +16,7 @@ Turn a feature request into a change plan that respects `ARCHITECTURE.md` and na
 
 1. **Restate the capability** in one sentence, using the glossary in `DOMAIN.md`. If the request uses a synonym, switch to the ubiquitous term and say so.
 2. **Name the value stream** from `BUSINESS.md`. If the feature serves none of them, say that before proposing modules.
-3. **Pick the owning context.** One aggregate owns the write. Other contexts learn about the change through a domain event or an application service they are already allowed to import. Check `nestwise.config.json` (or the `nestwise` fence in `ARCHITECTURE.md`) for `mayImport`.
+3. **Pick the owning context and the aggregate.** Name the aggregate card and the invariant ids this change touches (`XX-1`). One aggregate owns the write. Other contexts learn about the change through a domain event or a `public-api.ts` they are already allowed to import. Check `dependsOn` and `mayImport` in `nestwise.config.json` (or the `nestwise` fence in `ARCHITECTURE.md`). If the glossary has no code name for a word you need, add the row or stop and ask.
 4. **List the files.** Paths follow [layout.md](layout.md): `src/<subdomain>/<context>/domain/<aggregate>/`, one folder per use case under `application/`, reads in `application/queries/`, the ORM entity only in `infrastructure/persistence/`. Mark each as add or edit. Controllers stay thin. Inputs stay separate from entities. Tests sit beside the code, as layout.md describes. Project and infra artifacts go in the same list: Dockerfile, `.dockerignore`, compose file, CI workflow, health or readiness endpoint, config schema entry, migration script. `scaffold` is the command that writes every file this plan names.
 5. **Name transactions and idempotency.** Any use case with more than one write is a transaction. Any use case a client may retry (payments, webhooks, invites) needs an idempotency key.
 6. **Name the tests.** Unit tests for the invariant. One integration test for the repository. One e2e test only if this is a critical path already covered by the testing strategy.
@@ -37,7 +37,7 @@ Turn a feature request into a change plan that respects `ARCHITECTURE.md` and na
 - edit `src/...` — ...
 
 ### Invariants
-- ...
+- [XX-1] ...
 
 ### Transaction and idempotency
 - ...

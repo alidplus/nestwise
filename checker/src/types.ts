@@ -19,6 +19,40 @@ export interface Rule {
   check: (sourceFile: SourceFile, project: Project, config: CheckerConfig) => Finding[];
 }
 
+export type SubdomainType = 'core' | 'supporting' | 'generic';
+
+export type ContextRelationship =
+  | 'customer-supplier'
+  | 'conformist'
+  | 'anticorruption-layer'
+  | 'shared-kernel'
+  | 'separate-ways'
+  | 'open-host';
+
+export interface ContextDependency {
+  context: string;
+  relationship: ContextRelationship;
+}
+
+export interface AggregateConfig {
+  /** ORM class names for this root. The checker does not read them yet. */
+  orm?: string[];
+}
+
+export interface ContextConfig {
+  path: string;
+  /**
+   * Context names this context may import, besides itself and `shared`.
+   * Still valid. A `dependsOn` entry other than `separate-ways` is added here on load.
+   */
+  mayImport?: string[];
+  subdomain?: string;
+  /** Preset ids. `ddd` is written on core contexts. The checker does not enforce it yet. */
+  presets?: string[];
+  aggregates?: { [aggregateName: string]: AggregateConfig };
+  dependsOn?: ContextDependency[];
+}
+
 export interface CheckerConfig {
   disabledRules?: string[];
   ignores?: Array<{
@@ -29,17 +63,26 @@ export interface CheckerConfig {
   /**
    * Bounded-context import policy. Keys are context names.
    * `path` is a path prefix (posix, relative to the project root).
-   * `mayImport` lists context names this context may import from,
-   * in addition to itself and any prefix in `shared`.
    */
   contexts?: {
-    [contextName: string]: {
+    [contextName: string]: ContextConfig;
+  };
+  /** Path prefixes that every context may import (platform, and a shared kernel when one exists). */
+  shared?: string[];
+  layout?: {
+    platform?: string;
+    sharedKernel?: string;
+    maxFilesPerFolder?: number;
+    publicApiFile?: string;
+  };
+  subdomains?: {
+    [name: string]: {
+      type: SubdomainType;
       path: string;
-      mayImport?: string[];
     };
   };
-  /** Path prefixes that every context may import (shared kernel, config). */
-  shared?: string[];
+  /** Path to the glossary, usually DOMAIN.md. Not read by the checker yet. */
+  glossary?: string;
   /**
    * The app registers a global `APP_GUARD`. Per-route `@UseGuards` is then
    * optional; public routes opt out with `@Public()`.

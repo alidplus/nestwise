@@ -12,6 +12,8 @@ export interface Provider {
   globalSkillDir: (home: string) => string;
   /** Extra file to write so the tool exposes /nestwise. */
   commandFile?: string;
+  /** Project rule that dispatches /nestwise even when the skill is not auto-selected. */
+  ruleFile?: string;
 }
 
 const brand = loadBrand();
@@ -30,6 +32,8 @@ export const PROVIDERS: Provider[] = [
     projectSkillDir: '.cursor/skills',
     markers: ['.cursor'],
     globalSkillDir: (home) => path.join(home, '.cursor', 'skills'),
+    commandFile: '.cursor/commands/nestwise.md',
+    ruleFile: '.cursor/rules/nestwise.mdc',
   },
   {
     id: 'codex',
@@ -83,11 +87,39 @@ export function detectProviders(cwd: string): Provider[] {
   );
 }
 
-export function commandMarkdown(): string {
+export function commandMarkdown(provider: Provider): string {
+  const skill = `\`${provider.projectSkillDir}/${brand.slug}/SKILL.md\``;
   return `---
-description: ${brand.tagline}
+description: ${brand.tagline} If the first word after /${brand.command} is how, follow reference/how.md. Never answer from general knowledge.
 ---
 
-The user invoked /${brand.command}. Read \`.opencode/skills/${brand.slug}/SKILL.md\` and follow it. If they did not name a sub-command, read \`reference/routing.md\` and show that menu. Do not invent context that BUSINESS.md, DOMAIN.md, and ARCHITECTURE.md do not contain.
+The user invoked /${brand.command}. Read ${skill} and follow it before you answer.
+
+The first word after /${brand.command} is the command. \`how to ...\`, \`how should I ...\`, and \`how do I ...\` all start with \`how\`.
+
+- If that first word is \`how\`, you MUST open \`reference/how.md\` next to the skill and follow it. Never answer from general knowledge. Never write a generic tutorial or dump code.
+- If there is no word after /${brand.command}, open \`reference/routing.md\` and show that menu. Stop.
+- If the first word is another command in the skill's table, open that command's reference and follow it.
+
+Do not invent context that BUSINESS.md, DOMAIN.md, and ARCHITECTURE.md do not contain.
+`;
+}
+
+export function ruleMarkdown(provider: Provider): string {
+  const root = `${provider.projectSkillDir}/${brand.slug}`;
+  return `---
+description: Dispatch /${brand.command}. If the first word is how, follow reference/how.md and never answer from general knowledge.
+alwaysApply: true
+---
+
+Apply this only when the user message starts with \`/${brand.command}\`. Otherwise ignore it.
+
+The first word after \`/${brand.command}\` is the command. \`how to ...\`, \`how should I ...\`, and \`how do I ...\` all start with \`how\`.
+
+If that first word is \`how\`, you MUST open \`${root}/reference/how.md\` and follow it. Never answer from general knowledge. Never write a generic tutorial or dump code. Do not edit files in that turn.
+
+If there is no word after \`/${brand.command}\`, open \`${root}/reference/routing.md\` and show that menu. Stop.
+
+Any other first word: open \`${root}/SKILL.md\` and follow that command's reference.
 `;
 }

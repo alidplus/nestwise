@@ -31,6 +31,7 @@ npx nestwise hooks off</code></pre>
         </tbody>
       </table>
       <p>The launcher is <code>skill/nestwise/scripts/hook.mjs</code>. It runs <code>checker/dist/cli.js hook</code> when this repo is built, otherwise <code>npx nestwise hook</code>. Stdin is the tool payload. Paths ending in <code>.ts</code> are checked. Specs are skipped. No TypeScript paths means no output.</p>
+      <p>The hook does not see chat. <code>/nestwise how</code> is dispatched by the skill, and in Cursor by <code>.cursor/commands/nestwise.md</code> and <code>.cursor/rules/nestwise.mdc</code>. Those files are written by install and update. See <a href="commands.html">Commands</a>.</p>
       <h2>Sample status</h2>
       <pre><code>claude   skill=yes  hook=yes
 cursor   skill=yes  hook=yes

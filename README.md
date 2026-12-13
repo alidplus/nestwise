@@ -33,22 +33,22 @@ Then, in the agent, `/nestwise shape` fills the business into bounded contexts. 
 | `/nestwise init` | Interview, then write `BUSINESS.md`, `DOMAIN.md`, and `ARCHITECTURE.md`. |
 | `/nestwise shape` | A business idea or fuzzy feature becomes capabilities, bounded contexts, modules, and a phased roadmap. |
 | `/nestwise plan` | A feature that already has a home becomes a change plan. No code in this command. |
-| `/nestwise scaffold` | Generate the module, DTOs, repository, controller, and an invariant test from that plan. |
+| `/nestwise scaffold` | Build whatever an approved plan names: a module, or infra such as a Dockerfile, compose file, CI workflow, or health endpoint. |
 | `/nestwise decide` | Write an ADR for a real choice. Prefer the simpler tool unless a constraint says otherwise. |
 | `/nestwise critique` | Score the architecture against the business. Does not rewrite code. |
 | `/nestwise audit` | P0–P3 technical findings. A superset of the checker. |
-| `/nestwise harden` | Add validation, authz, transactions, idempotency, and error mapping. Not a redesign. |
+| `/nestwise harden` | Production-harden a module or a deployment target such as the container setup. Not a redesign. |
 | `/nestwise evolve` | A business change becomes updated context files and a migration plan. |
 | `/nestwise extract` | Reverse-engineer the three context files from an existing NestJS repo. |
 | `/nestwise document` | Refresh `ARCHITECTURE.md` from the current modules. |
-| `/nestwise how` | Answer a question for this project. Does not edit code or context files. |
+| `/nestwise how` | Read this project's files, then return a chain of pasteable `/nestwise` commands. Does not edit files or answer from general knowledge. |
 | `/nestwise check` | Same as `npx nestwise check`. AST rules. Exit 2 when CI should fail. |
 | `/nestwise hooks` | `on`, `off`, or `status`. Findings after edits. The hook exits 0. |
 | `npx nestwise install` | Copy the skill into the tools it finds and wire hooks. |
 | `npx nestwise update` | Re-copy the skill into tools that already have it. Does not refresh hooks. |
 | `npx nestwise init --templates` | Copy the blank context files. The interview still happens in `/nestwise init`. |
 
-Only the first word after `/nestwise` is the command. `how` is one of those words, so `/nestwise how should I ask nestwise to add swagger?` is the teaching command, not free text. After `hooks`, `on`, `off`, and `status` are reserved. Every other word is free text for that command. If the first word is not a command, the agent treats the request as general architecture work and routes through `init` when `BUSINESS.md` is missing.
+Only the first word after `/nestwise` is the command. `how` is one of those words, so `/nestwise how to dockerize this project?`, `/nestwise how should I ...`, and `/nestwise how do I ...` are all the teaching command, not free text. After `hooks`, `on`, `off`, and `status` are reserved. Every other word is free text for that command. If the first word is not a command, the agent treats the request as general architecture work and routes through `init` when `BUSINESS.md` is missing.
 
 The examples below are one product: a multi-tenant app where shops book barbers, services, and deposits, and two clients cannot hold the same barber at once. Checker flags, hooks, and the CLI are on the [Commands](https://alidplus.github.io/nestwise/commands.html) page.
 
@@ -92,7 +92,7 @@ A barber marks the service complete and the booking closes.
 
 ### scaffold
 
-Generates the module, domain type, application service, request and response DTOs, repository, controller, and a unit test that fails when the invariant is removed. Then it runs `npx nestwise check` and fixes P0 and P1.
+Builds whatever an approved plan (or an obvious small addition) names. For a feature, that is the module, domain type, application service, request and response DTOs, repository, controller, and a unit test that fails when the invariant is removed. For infra, that is the Dockerfile, `.dockerignore`, compose file, CI workflow, health endpoint, config entry, or migration the plan listed. Then it runs `npx nestwise check` and fixes P0 and P1. It does not introduce Prisma, CQRS, or a second process.
 
 ```
 /nestwise scaffold
@@ -106,7 +106,7 @@ Deposit on a booking. Copy the amount from the service price at the time of book
 
 ```
 /nestwise scaffold
-Service in the catalog context, with name, duration, and price in cents.
+The container plan: Dockerfile, .dockerignore, and compose for one NestJS process next to PostgreSQL. Pinned base image, non-root, no secrets in the image.
 ```
 
 ### decide
@@ -164,7 +164,7 @@ The deposit webhook and the booking overlap check.
 
 ### harden
 
-Walks one write from the HTTP boundary to the database and adds the missing validation, authorization, idempotency, transaction, rate limit, and error mapping. It stays inside the current design.
+Walks one write from the HTTP boundary to the database and adds the missing validation, authorization, idempotency, transaction, rate limit, and error mapping. A deployment target such as the container setup gets the runtime checklist instead: non-root, no secrets in the image or compose file, graceful shutdown, healthcheck, pinned tags, and the migration-on-boot race. It stays inside the current design.
 
 ```
 /nestwise harden src/bookings
@@ -177,7 +177,7 @@ The deposit capture webhook. Clients retry it.
 
 ```
 /nestwise harden
-POST /bookings, including the no-double-booking rule.
+The container setup. Non-root, healthcheck, and shutdown on SIGTERM.
 ```
 
 ### evolve
@@ -235,21 +235,18 @@ The module map is stale after the gift-card context landed.
 
 ### how
 
-Answers a how-to question from this project's context files, ADRs, and Nestwise rules, then names the next command. It explains the idea briefly and does not edit code or context files. If the question needs an ADR or contradicts one, it says so instead of approving the change.
+The first word is `how`, including `how to`, `how should I`, and `how do I`. It reads this project's context files, ADRs, and the code the question touches, and when the topic needs current facts (Docker, Swagger, a library) it looks them up. Before it names a command, it checks that command's reference covers the step. The output is an ordered chain of pasteable `/nestwise <command> <full prompt>` lines, each with what it changes, why it is in that position, and what to verify. A Dockerfile the plan names is a `scaffold` step, then `harden` on the container. It does not edit files, dump code, or answer from general knowledge. If the topic needs an ADR, `decide` is first. It names a gap only when no command covers the topic.
 
 ```
-/nestwise how
-How should I ask Nestwise to add Swagger for the booking API?
-```
-
-```
-/nestwise how
-How do I add CQRS to bookings?
+/nestwise how to dockerize this project?
 ```
 
 ```
-/nestwise how
-How should a booking talk to billing?
+/nestwise how should I ask nestwise to add swagger for the booking API?
+```
+
+```
+/nestwise how do I add CQRS to bookings?
 ```
 
 Context files and their fields: [Context](https://alidplus.github.io/nestwise/context.html).

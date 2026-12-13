@@ -7,6 +7,7 @@ Make a module production-safe: validation, authorization, idempotency, transacti
 - A feature works on the happy path and is about to be used by real tenants
 - `audit` returned P0 or P1 findings in a specific area
 - The user names a controller, use case, or webhook
+- The user names a deployment or runtime target, such as the container setup
 
 ## Walk the path
 
@@ -22,6 +23,18 @@ For the target use case, trace one write from the HTTP boundary to the database 
 8. **Errors.** Domain failures become the HTTP status `ARCHITECTURE.md` names (usually 409 for conflicts, 422 for invariant failures, 404 for missing-in-this-tenant). The client message has no SQL, stack, or other tenant's ids. The log line has the request id and the aggregate id.
 9. **Secrets and queries.** No new `process.env`. No string-built SQL.
 10. **Failure of the dependency.** If a payment or email provider is down, the use case either records a retryable state or fails the transaction. It does not catch and return success.
+
+## Deployment and runtime
+
+When the target is a container, a compose file, or another runtime, walk this list. Fix what fails. Do not redesign the process boundary.
+
+1. **User.** The process runs as non-root.
+2. **Secrets.** None in image layers or in the compose file. They come from the environment through the config module.
+3. **Shutdown.** The app calls `enableShutdownHooks()` and handles SIGTERM so in-flight requests can finish.
+4. **Health.** A healthcheck hits a health or readiness route.
+5. **Images.** Base images and service images use a pinned tag.
+6. **Resources.** The compose service has a restart policy and a memory or CPU limit.
+7. **Migrations.** Migrations on boot race when more than one replica starts. Note that. Change the strategy only when the plan says so. If the code already sets `migrationsRun`, leave it unless the plan replaces it.
 
 ## Output
 

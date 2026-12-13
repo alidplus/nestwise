@@ -47,7 +47,7 @@ npx nestwise hooks status</code></pre>
         <thead><tr><th>Tool</th><th>Project skill</th><th>Global skill</th><th>Hook file</th></tr></thead>
         <tbody>
           <tr><td>Claude Code</td><td><code>.claude/skills/nestwise</code></td><td><code>~/.claude/skills/nestwise</code></td><td><code>.claude/settings.local.json</code></td></tr>
-          <tr><td>Cursor</td><td><code>.cursor/skills/nestwise</code></td><td><code>~/.cursor/skills/nestwise</code></td><td><code>.cursor/hooks.json</code></td></tr>
+          <tr><td>Cursor</td><td><code>.cursor/skills/nestwise</code></td><td><code>~/.cursor/skills/nestwise</code></td><td><code>.cursor/hooks.json</code>, plus <code>.cursor/commands/nestwise.md</code> and <code>.cursor/rules/nestwise.mdc</code></td></tr>
           <tr><td>Codex CLI</td><td><code>.agents/skills/nestwise</code></td><td><code>~/.agents/skills/nestwise</code></td><td><code>.codex/hooks.json</code></td></tr>
           <tr><td>GitHub Copilot</td><td><code>.github/skills/nestwise</code></td><td><code>~/.copilot/skills/nestwise</code></td><td><code>.github/hooks/nestwise.json</code></td></tr>
           <tr><td>Gemini CLI</td><td><code>.gemini/skills/nestwise</code></td><td><code>~/.gemini/skills/nestwise</code></td><td><code>.gemini/settings.json</code></td></tr>
@@ -55,7 +55,7 @@ npx nestwise hooks status</code></pre>
           <tr><td>Grok Build</td><td><code>.grok/skills/nestwise</code></td><td><code>~/.grok/skills/nestwise</code></td><td><code>.grok/hooks/nestwise.json</code></td></tr>
         </tbody>
       </table>
-      <p>Codex may ask you to approve the project hook. Grok Build runs it after hooks are trusted. Cursor needs hooks enabled in settings. OpenCode gets a command file rather than a hook manifest.</p>
+      <p>Codex may ask you to approve the project hook. Grok Build runs it after hooks are trusted. Cursor needs hooks enabled in settings. Cursor also gets <code>.cursor/commands/nestwise.md</code> and <code>.cursor/rules/nestwise.mdc</code>, which send <code>/nestwise how</code> (including <code>how to</code>, <code>how should I</code>, and <code>how do I</code>) to <code>reference/how.md</code>. The hook does not see chat, so it cannot do that. Re-run <code>npx nestwise update</code> after upgrading so those files exist. OpenCode gets a command file rather than a hook manifest.</p>
 
       <h2 id="skills-sh">skills.sh</h2>
       <p>The <a href="https://www.skills.sh/docs/cli">skills CLI</a> discovers <code>skills/&lt;name&gt;/SKILL.md</code>. This repo links <code>skills/nestwise</code> at <code>skill/nestwise</code> so the two stay one text.</p>

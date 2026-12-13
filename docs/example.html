@@ -17,6 +17,7 @@
     <main id="content">
       <h1>Atelier</h1>
       <p>A multi-tenant B2B workspace for small client-service firms. The source is <code>examples/atelier</code>. It is the path from a blank project through init, shape, context files, and scaffolded NestJS 11 modules. <code>nestwise check examples/atelier</code> reports no findings.</p>
+      <p>Atelier's config has no <code>subdomains</code> key, so the checker treats it as the pre-layout format and skips the layout rules. The source stays in the flat <code>src/&lt;context&gt;</code> tree until the example is rebuilt. The skip is that missing key, not a special case for this folder.</p>
 
       <h2>1. Init</h2>
       <p>The interview would establish: firms pay a seat fee, staff are members, stage is MVP, one Postgres database, NestJS 11, TypeORM. Non-goals are microservices, CQRS, and a payment gateway. <code>npx nestwise init --templates</code> is the blank version of the files that are already filled in.</p>

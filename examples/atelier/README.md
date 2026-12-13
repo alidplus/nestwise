@@ -11,6 +11,8 @@ npm run build
 node checker/dist/cli.js check examples/atelier
 ```
 
+Atelier has no `subdomains` key, so this check treats the config as the pre-layout format and skips the layout rules. The flat `src/<context>` tree stays until the example is rebuilt. The info note is not a finding.
+
 Typecheck this app after installing its dependencies:
 
 ```bash

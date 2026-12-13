@@ -20,6 +20,7 @@ import { consoleLogRule } from './console-log.js';
 import { bodyTypedAsEntityRule } from './body-typed-as-entity.js';
 import { clientTenantIdRule } from './client-tenant-id.js';
 import { typeormSynchronizeRule } from './typeorm-synchronize.js';
+import { layoutRules } from './layout-rules.js';
 
 export const rules: Rule[] = [
   // P0 - Security
@@ -36,6 +37,7 @@ export const rules: Rule[] = [
   circularDependencyRule,
   godModuleRule,
   crossContextImportRule,
+  ...layoutRules,
   globalFeatureModuleRule,
   bodyTypedAsEntityRule,
   clientTenantIdRule,

@@ -23,8 +23,22 @@ function ids(findings: Finding[]): string[] {
 
 describe('rule catalogue', () => {
   it('ships a high-signal set and stable ids', () => {
-    expect(listRules().length).toBeGreaterThanOrEqual(15);
-    expect(listRules().length).toBeLessThanOrEqual(25);
+    expect(listRules().length).toBe(32);
+    expect(listRules().map((rule) => rule.id)).toEqual(
+      expect.arrayContaining([
+        'src-layout',
+        'layer-direction',
+        'orm-entity-leak',
+        'file-role-placement',
+        'context-public-api',
+        'folder-size',
+        'barrel-file',
+        'shared-kernel-purity',
+        'platform-domain-free',
+        'generic-depends-on-core',
+        'subdomain-unclassified',
+      ]),
+    );
     expect(new Set(rules.map((rule) => rule.id)).size).toBe(rules.length);
   });
 });

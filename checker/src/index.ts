@@ -21,6 +21,11 @@ export interface CheckOptions {
 export interface CheckResult {
   findings: Finding[];
   rulesRun: number;
+  /**
+   * Info lines that are not findings. They do not change the exit code.
+   * Layout rules leave a note when `subdomains` is absent (pre-layout config).
+   */
+  notes: string[];
 }
 
 const SEVERITY_ORDER: Severity[] = ['P0', 'P1', 'P2', 'P3'];
@@ -79,11 +84,21 @@ export async function check(options: CheckOptions = {}): Promise<CheckResult> {
     return (a.line ?? 0) - (b.line ?? 0);
   });
 
+  const notes = layoutSkipNotes(config);
+
   if (!options.quiet) {
-    printFindings(findings, options.format ?? 'text');
+    printFindings(findings, options.format ?? 'text', notes);
   }
 
-  return { findings, rulesRun: activeRules.length };
+  return { findings, rulesRun: activeRules.length, notes };
+}
+
+const LAYOUT_SKIP_NOTE =
+  'Layout rules skipped: this config has no subdomains key, so it is the pre-layout format. Add subdomains to turn them on. This note is not a finding.';
+
+function layoutSkipNotes(config: CheckerConfig): string[] {
+  if (config.subdomains !== undefined) return [];
+  return [LAYOUT_SKIP_NOTE];
 }
 
 export function loadConfig(root: string, configPath?: string): CheckerConfig {
@@ -176,13 +191,16 @@ function lineDisabled(sourceText: string, line: number | undefined, ruleId: stri
   );
 }
 
-function printFindings(findings: Finding[], format: 'text' | 'json' | 'github'): void {
+function printFindings(findings: Finding[], format: 'text' | 'json' | 'github', notes: string[] = []): void {
   if (format === 'json') {
-    console.log(JSON.stringify({ findings, count: findings.length }, null, 2));
+    console.log(JSON.stringify({ findings, count: findings.length, notes }, null, 2));
     return;
   }
 
   if (format === 'github') {
+    for (const note of notes) {
+      console.log(`::notice title=nestwise::${note}`);
+    }
     for (const finding of findings) {
       const level = finding.severity === 'P0' || finding.severity === 'P1' ? 'error' : 'warning';
       const line = finding.line ?? 1;
@@ -192,6 +210,10 @@ function printFindings(findings: Finding[], format: 'text' | 'json' | 'github'):
     }
     if (findings.length === 0) console.log('Nestwise check: no findings');
     return;
+  }
+
+  for (const note of notes) {
+    console.log(chalk.gray(note));
   }
 
   if (findings.length === 0) {

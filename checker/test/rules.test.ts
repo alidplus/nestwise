@@ -23,7 +23,7 @@ function ids(findings: Finding[]): string[] {
 
 describe('rule catalogue', () => {
   it('ships a high-signal set and stable ids', () => {
-    expect(listRules().length).toBe(43);
+    expect(listRules().length).toBe(45);
     expect(listRules().map((rule) => rule.id)).toEqual(
       expect.arrayContaining([
         'src-layout',
@@ -48,6 +48,8 @@ describe('rule catalogue', () => {
         'relationship-violation',
         'missing-contract-test',
         'event-naming',
+        'spec-status',
+        'spec-criterion-id',
       ]),
     );
     expect(new Set(rules.map((rule) => rule.id)).size).toBe(rules.length);

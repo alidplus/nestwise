@@ -138,7 +138,7 @@ describe('installer and hook', () => {
       expect(body).toContain('model.md');
     }
     const init = await read('skill/nestwise/reference/init.md');
-    expect(init).toContain('"presets": ["ddd"]');
+    expect(init).toContain('"presets": ["ddd", "specs"]');
     expect(init).toContain('src/<subdomain>/<context>');
     expect(init).toContain('npx nestwise check');
     expect(init).toContain('public-api.ts');

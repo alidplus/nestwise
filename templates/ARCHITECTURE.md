@@ -19,6 +19,7 @@ src/
     <context>/
       <context>.module.ts
       public-api.ts
+      specs/                 # living specs, markdown only, when this context uses the specs preset
       domain/
       application/
       infrastructure/
@@ -90,15 +91,21 @@ Known violations, with file paths. Empty if the code matches this document.
     "billing": {
       "subdomain": "billing",
       "path": "src/billing/billing",
-      "presets": ["ddd"],
+      "presets": ["ddd", "specs"],
+      "specPrefix": "BIL",
       "aggregates": { "Invoice": { "orm": ["InvoiceOrmEntity"] } },
       "mayImport": [],
       "dependsOn": []
     }
   },
   "glossary": "DOMAIN.md",
+  "specs": {
+    "path": "specs",
+    "watch": ["domain", "application", "presentation"],
+    "staleAfterCommits": 5
+  },
   "globalAuthGuard": false
 }
 ```
 
-`mayImport` still loads on its own. `dependsOn` is the named form: `{ "context", "relationship" }`. A relationship other than `separate-ways` is also an allowed import. Add `layout.sharedKernel` only after an ADR creates that folder. The `ddd` preset is on for a context in a core subdomain, and off for supporting and generic contexts unless an ADR turns it on. The checker stores these fields. It does not enforce presets, aggregates, or relationship layers yet.
+`mayImport` still loads on its own. `dependsOn` is the named form: `{ "context", "relationship" }`. A relationship other than `separate-ways` is also an allowed import. Add `layout.sharedKernel` only after an ADR creates that folder. The `ddd` preset is on for a context in a core subdomain, and off for supporting and generic contexts unless an ADR turns it on. The `specs` preset defaults on for those same core contexts and does not require `ddd`. `specPrefix` is the criterion id prefix. Spec files, when this project writes them, follow `templates/spec.md`.

@@ -22,6 +22,7 @@ import { clientTenantIdRule } from './client-tenant-id.js';
 import { typeormSynchronizeRule } from './typeorm-synchronize.js';
 import { layoutRules } from './layout-rules.js';
 import { modelRules } from './model-rules.js';
+import { specRules } from './spec-rules.js';
 
 export const rules: Rule[] = [
   // P0 - Security
@@ -40,6 +41,7 @@ export const rules: Rule[] = [
   crossContextImportRule,
   ...layoutRules,
   ...modelRules,
+  ...specRules,
   globalFeatureModuleRule,
   bodyTypedAsEntityRule,
   clientTenantIdRule,

@@ -11,7 +11,7 @@ Capture durable product and architecture context that every agent reads before w
 
 ## Load
 
-Before the interview, load [modeling-questions.md](modeling-questions.md). Before writing any artifact, load [model.md](model.md) and [layout.md](layout.md).
+Before the interview, load [modeling-questions.md](modeling-questions.md). Before writing any artifact, load [model.md](model.md) and [layout.md](layout.md). Before writing `specPrefix` or the `specs` block, load [spec-format.md](spec-format.md).
 
 The model-building questions and the open per-project decisions follow the limits in modeling-questions.md: at most five questions a round, highest uncertainty first, at most three rounds. The business questions below are not part of that cap.
 
@@ -75,7 +75,8 @@ Also write `nestwise.config.json` from [templates/nestwise.config.json](../../..
 - `subdomains.<name>` is `{ type, path: "src/<name>" }` with type `core`, `supporting`, or `generic`.
 - `contexts.<name>.path` is `src/<subdomain>/<context>`, nested even when the subdomain has one context.
 - `contexts.<name>.subdomain` names that subdomain.
-- A context in a core subdomain gets `"presets": ["ddd"]`. A supporting or generic context omits `presets` unless an ADR turns `ddd` on. The only preset id is `ddd`.
+- A context in a core subdomain gets `"presets": ["ddd", "specs"]` and a `specPrefix` of 2 to 5 letters (the first letters of the context name, lengthened if that prefix is already used). A supporting or generic context omits `presets` unless an ADR turns `ddd` or `specs` on. The two presets are independent. Known preset ids are `ddd` and `specs`.
+- When any context lists `specs`, also write `specs`: `{ "path": "specs", "watch": ["domain", "application", "presentation"], "staleAfterCommits": 5 }`. `path` is a folder under the context. A docs mirror is `docs/specs/{subdomain}/{context}`. Do not write spec files in init.
 - A dependency is `dependsOn: [{ "context", "relationship" }]`. `separate-ways` allows no import. `mayImport` still works.
 
 Create the source skeleton so the paths exist. A folder exists only when it has a file. Write `src/main.ts`, `src/app.module.ts`, `src/platform/config/`, and for each context `src/<subdomain>/<context>/<context>.module.ts` and `public-api.ts`. When a context with the `ddd` preset depends on another as `customer-supplier`, also write `<upstream>.contract.spec.ts` in the upstream context so `missing-contract-test` stays quiet. Do not add empty `domain/`, `application/`, `infrastructure/`, or `presentation/` folders. Do not add `index.ts`. Then run `npx nestwise check`. It must exit 0, including the layout rules and the model rules on contexts that list `ddd`. Fix the tree before you finish. Do not flatten a context to get a clean check.

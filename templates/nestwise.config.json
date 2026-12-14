@@ -8,6 +8,11 @@
   "subdomains": {},
   "contexts": {},
   "glossary": "DOMAIN.md",
+  "specs": {
+    "path": "specs",
+    "watch": ["domain", "application", "presentation"],
+    "staleAfterCommits": 5
+  },
   "globalAuthGuard": false,
   "disabledRules": [],
   "ignores": []

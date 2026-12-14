@@ -1,6 +1,6 @@
 # How to model
 
-The model is a set of decisions the business can recognize. Full DDD effort goes only to the core subdomain. A supporting subdomain gets the same layout and a thinner domain. A generic subdomain wraps a library and stays free of the product's rules. The `ddd` preset is on for contexts in the core, and off elsewhere unless an ADR turns it on. Layout rules still apply to every context.
+The model is a set of decisions the business can recognize. Full DDD effort goes only to the core subdomain. A supporting subdomain gets the same layout and a thinner domain. A generic subdomain wraps a library and stays free of the product's rules. The `ddd` preset is on for contexts in the core, and off elsewhere unless an ADR turns it on. The `specs` preset is on for those same core contexts by default, and off elsewhere unless an ADR turns it on. `specs` does not require `ddd`. Layout rules still apply to every context.
 
 Do not invent a type, a rule, a relationship, or a code name. Ask with [modeling-questions.md](modeling-questions.md). If the answer is still missing when the round limit is reached, write it in `DOMAIN.md` Open Questions with the assumed default.
 
@@ -10,7 +10,7 @@ Do not invent a type, a rule, a relationship, or a code name. Ask with [modeling
 | --- | --- |
 | Domain vision, about a page, in the business's words | `BUSINESS.md` Domain Vision Statement |
 | Subdomain name, type (`core`, `supporting`, or `generic`), why, build/adopt/buy, investment | `BUSINESS.md` Subdomains table |
-| Which contexts are in the core, so they receive the `ddd` preset | `nestwise.config.json` `subdomains.<name>.type` and `contexts.<name>.presets` |
+| Which contexts are in the core, so they receive the `ddd` and `specs` presets | `nestwise.config.json` `subdomains.<name>.type` and `contexts.<name>.presets` |
 | Bounded context: what it owns, what it must not own, which subdomain it sits in | `DOMAIN.md` Bounded Contexts. Path `src/<subdomain>/<context>` in `contexts.<name>.path` |
 | Aggregate: root, members, invariant ids, transaction scope, create/rehydrate, repository for the root only | `DOMAIN.md` aggregate card. Root name also in `contexts.<name>.aggregates` when the code has an ORM class |
 | Value object: immutable, checked at creation. A number is not money | `DOMAIN.md` Value Objects table. Only when this project has the concept |

@@ -9,8 +9,10 @@ import {
   contextUsesPreset,
   DDD_PRESET,
   initSkeletonFiles,
+  SPECS_PRESET,
   validatePresets,
 } from '../src/init-project.js';
+import { validateSpecs } from '../src/spec/validate.js';
 import type { CheckerConfig } from '../src/types.js';
 
 const atelierLike = {
@@ -47,12 +49,22 @@ describe('init config', () => {
     expect(config.contexts?.billing?.path).toBe('src/billing/billing');
     expect(config.contexts?.tenancy?.path).toBe('src/tenancy/tenancy');
     expect(config.contexts?.identity?.path).toBe('src/identity/identity');
-    expect(config.contexts?.billing?.presets).toEqual([DDD_PRESET]);
+    expect(config.contexts?.billing?.presets).toEqual([DDD_PRESET, SPECS_PRESET]);
+    expect(config.contexts?.billing?.specPrefix).toBe('BIL');
     expect(config.contexts?.tenancy?.presets).toBeUndefined();
+    expect(config.contexts?.tenancy?.specPrefix).toBeUndefined();
     expect(config.contexts?.identity?.presets).toBeUndefined();
+    expect(config.specs).toEqual({
+      path: 'specs',
+      watch: ['domain', 'application', 'presentation'],
+      staleAfterCommits: 5,
+    });
     expect(contextUsesPreset(config, 'billing', DDD_PRESET)).toBe(true);
+    expect(contextUsesPreset(config, 'billing', SPECS_PRESET)).toBe(true);
     expect(contextUsesPreset(config, 'identity', DDD_PRESET)).toBe(false);
+    expect(contextUsesPreset(config, 'identity', SPECS_PRESET)).toBe(false);
     expect(validatePresets(config)).toEqual([]);
+    expect(validateSpecs(config)).toEqual([]);
 
     const loaded = normalizeConfig(config);
     expect(loaded.contexts?.billing?.mayImport).toEqual(['tenancy']);
@@ -65,7 +77,47 @@ describe('init config', () => {
       contexts: [{ name: 'identity', subdomain: 'identity', presets: ['ddd'] }],
     });
     expect(config.contexts?.identity?.presets).toEqual(['ddd']);
+    expect(config.contexts?.identity?.specPrefix).toBeUndefined();
+    expect(config.specs).toBeUndefined();
     expect(validatePresets(config)).toEqual([]);
+  });
+
+  it('turns specs on without ddd when a non-core context already lists it', () => {
+    const config = buildInitConfig({
+      subdomains: [{ name: 'identity', type: 'generic' }],
+      contexts: [{ name: 'identity', subdomain: 'identity', presets: ['specs'] }],
+    });
+    expect(config.contexts?.identity?.presets).toEqual(['specs']);
+    expect(config.contexts?.identity?.specPrefix).toBe('IDE');
+    expect(config.specs?.path).toBe('specs');
+    expect(validatePresets(config)).toEqual([]);
+    expect(validateSpecs(config)).toEqual([]);
+  });
+
+  it('lengthens a prefix when two core contexts would otherwise share one', () => {
+    const config = buildInitConfig({
+      subdomains: [{ name: 'money', type: 'core' }],
+      contexts: [
+        { name: 'billing', subdomain: 'money' },
+        { name: 'billings', subdomain: 'money' },
+      ],
+    });
+    expect(config.contexts?.billing?.specPrefix).toBe('BIL');
+    expect(config.contexts?.billings?.specPrefix).toBe('BILL');
+    expect(validateSpecs(config)).toEqual([]);
+  });
+
+  it('lets a core context drop specs and still requires ddd', () => {
+    const config = buildInitConfig(atelierLike);
+    const dropped: CheckerConfig = {
+      ...config,
+      contexts: {
+        ...config.contexts,
+        billing: { ...config.contexts!.billing!, presets: ['ddd'] },
+      },
+    };
+    expect(validatePresets(dropped)).toEqual([]);
+    expect(validateSpecs(dropped)).toEqual([]);
   });
 
   it('rejects an unknown preset and a core context that dropped ddd', () => {

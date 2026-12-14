@@ -4,7 +4,9 @@ import { Project } from 'ts-morph';
 import { globby } from 'globby';
 import chalk from 'chalk';
 import { rules } from './rules/index.js';
+import { isContextRule } from './rules/spec-rules.js';
 import { normalizeConfig } from './config.js';
+import { loadContextInputs } from './spec/load.js';
 import type { CheckerConfig, Finding, Severity } from './types.js';
 
 export interface CheckOptions {
@@ -60,10 +62,12 @@ export async function check(options: CheckOptions = {}): Promise<CheckResult> {
 
   const findings: Finding[] = [];
   const activeRules = rules.filter((rule) => !config.disabledRules?.includes(rule.id));
+  const fileRules = activeRules.filter((rule) => !isContextRule(rule));
+  const contextRuleList = activeRules.filter(isContextRule);
 
   for (const sourceFile of project.getSourceFiles()) {
     const sourceText = sourceFile.getFullText();
-    for (const rule of activeRules) {
+    for (const rule of fileRules) {
       const found = rule.check(sourceFile, project, config);
       for (const finding of found) {
         const normalized: Finding = {
@@ -72,6 +76,23 @@ export async function check(options: CheckOptions = {}): Promise<CheckResult> {
         };
         if (isIgnored(normalized, config)) continue;
         if (lineDisabled(sourceText, normalized.line, normalized.rule)) continue;
+        findings.push(normalized);
+      }
+    }
+  }
+
+  const specText = new Map<string, string>();
+  for (const input of loadContextInputs(root, config)) {
+    for (const spec of input.specs) specText.set(relativeFile(root, spec.file), spec.text);
+    for (const rule of contextRuleList) {
+      for (const finding of rule.checkContext(input)) {
+        const normalized: Finding = {
+          ...finding,
+          file: relativeFile(root, finding.file),
+        };
+        if (isIgnored(normalized, config)) continue;
+        const sourceText = specText.get(normalized.file);
+        if (sourceText && markdownDisabled(sourceText, normalized.line, normalized.rule)) continue;
         findings.push(normalized);
       }
     }
@@ -176,6 +197,30 @@ function isIgnored(finding: Finding, config: CheckerConfig): boolean {
     if (!ignore.file) return true;
     return finding.file === ignore.file || finding.file.endsWith(ignore.file);
   });
+}
+
+function markdownDisabled(sourceText: string, line: number | undefined, ruleId: string): boolean {
+  const header = sourceText.split('\n').slice(0, 40).join('\n');
+  if (commentDisables(header, 'nestwise-disable-file', ruleId)) return true;
+  if (!line) return false;
+  const lines = sourceText.split('\n');
+  const current = lines[line - 1] ?? '';
+  const previous = lines[line - 2] ?? '';
+  return (
+    commentDisables(current, 'nestwise-disable', ruleId) ||
+    commentDisables(previous, 'nestwise-disable', ruleId) ||
+    commentDisables(current, 'nestwise-disable-next-line', ruleId) ||
+    commentDisables(previous, 'nestwise-disable-next-line', ruleId)
+  );
+}
+
+function commentDisables(text: string, directive: string, ruleId: string): boolean {
+  const pattern = new RegExp(`<!--\\s*${directive}(?:\\s+([\\w-]+))?\\s*-->`, 'g');
+  for (const match of text.matchAll(pattern)) {
+    const named = match[1];
+    if (!named || named === ruleId) return true;
+  }
+  return false;
 }
 
 function lineDisabled(sourceText: string, line: number | undefined, ruleId: string): boolean {

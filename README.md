@@ -1,6 +1,6 @@
 # Nestwise
 
-Nestwise turns a business idea into a NestJS architecture, then leaves that plan in the repo so later coding agents follow it. Context files hold the business, the domain, and the module rules. A deterministic checker blocks the usual slop. The default shape is a modular monolith on NestJS 11 with TypeORM, and CQRS or microservices only with an ADR.
+Nestwise turns a business idea into a NestJS architecture, then leaves that plan in the repo so later coding agents follow it. Context files hold the business, the domain, and the module rules. A context that turns on the `specs` preset also keeps one living spec per feature, and the checker reads those files. A deterministic checker blocks the usual slop. The default shape is a modular monolith on NestJS 11 with TypeORM, and CQRS or microservices only with an ADR.
 
 **Documentation: [https://alidplus.github.io/nestwise/](https://alidplus.github.io/nestwise/)**
 
@@ -30,7 +30,7 @@ Then, in the agent, `/nestwise shape` fills the business into bounded contexts. 
 | Command | Does |
 |---|---|
 | `/nestwise` | Show the menu and stop. Does not pick a command for you. |
-| `/nestwise init` | Interview, including the model questions, then write the context files, `nestwise.config.json` v2, and `src/<subdomain>/<context>`. Core contexts get the `ddd` preset. |
+| `/nestwise init` | Interview, including the model questions, then write the context files, `nestwise.config.json` v2, and `src/<subdomain>/<context>`. Core contexts get the `ddd` and `specs` presets. |
 | `/nestwise shape` | A business idea or fuzzy feature becomes capabilities, bounded contexts, modules, and a phased roadmap. Asks the subdomain, glossary, and relationship questions that are still open. |
 | `/nestwise plan` | A feature that already has a home becomes a change plan. Names the aggregate, the invariant, and whether the other context must answer now. No code in this command. |
 | `/nestwise scaffold` | Build whatever an approved plan names: a module, or infra such as a Dockerfile, compose file, CI workflow, or health endpoint. |
@@ -42,7 +42,7 @@ Then, in the agent, `/nestwise shape` fills the business into bounded contexts. 
 | `/nestwise extract` | Reverse-engineer the three context files from an existing NestJS repo. |
 | `/nestwise document` | Refresh `ARCHITECTURE.md` from the current modules. |
 | `/nestwise how` | Read this project's files, then return a chain of pasteable `/nestwise` commands. A modeling question names the command that runs the question loop. Does not edit files or answer from general knowledge. |
-| `/nestwise check` | Same as `npx nestwise check`. AST rules. Exit 2 when CI should fail. |
+| `/nestwise check` | Same as `npx nestwise check`. AST rules, plus `spec-status` and `spec-criterion-id` when a context lists the `specs` preset. Exit 2 when CI should fail. |
 | `/nestwise hooks` | `on`, `off`, or `status`. Findings after edits. The hook exits 0. |
 | `npx nestwise install` | Copy the skill into the tools it finds and wire hooks. |
 | `npx nestwise update` | Re-copy the skill into tools that already have it. Does not refresh hooks. |
@@ -54,7 +54,7 @@ The examples below are one product: a multi-tenant app where shops book barbers,
 
 ### init
 
-Interviews for the business, then asks the model questions: one real case, what would never be bought, the rules that cost money, concurrency, and the words people use. At most five of those questions a round, for at most three rounds. It writes `BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`, and `nestwise.config.json` with subdomains, nested `src/<subdomain>/<context>` paths, `dependsOn`, and `"presets": ["ddd"]` on core contexts only. Unknowns go in `DOMAIN.md` Open Questions with an assumed default. It creates the context folders (`<context>.module.ts` and `public-api.ts`) and `npx nestwise check` must pass.
+Interviews for the business, then asks the model questions: one real case, what would never be bought, the rules that cost money, concurrency, and the words people use. At most five of those questions a round, for at most three rounds. It writes `BUSINESS.md`, `DOMAIN.md`, `ARCHITECTURE.md`, and `nestwise.config.json` with subdomains, nested `src/<subdomain>/<context>` paths, `dependsOn`, and `"presets": ["ddd", "specs"]` on core contexts only. Each of those contexts gets a `specPrefix`. The `specs` block sets the folder (`specs/` inside the context, unless `specs.path` points at a docs mirror), the watched layers, and `staleAfterCommits`. `specs` does not require `ddd`. Init does not write spec files. Unknowns go in `DOMAIN.md` Open Questions with an assumed default. It creates the context folders (`<context>.module.ts` and `public-api.ts`) and `npx nestwise check` must pass.
 
 ```
 /nestwise init

@@ -75,7 +75,7 @@ npx nestwise hooks off</code></pre>
       <p>The examples are one product: shops, barbers, services, bookings, and deposits, with no double-booking.</p>
 
       <h3>init</h3>
-      <p>Interview for the business model, tenancy, stage, persistence, and non-goals, then the model questions (at most five a round, three rounds). Writes <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, <code>ARCHITECTURE.md</code>, and <code>nestwise.config.json</code> v2: subdomains, contexts nested at <code>src/&lt;subdomain&gt;/&lt;context&gt;</code>, <code>dependsOn</code>, and <code>"presets": ["ddd"]</code> on core contexts only. Creates those context folders and leaves <code>npx nestwise check</code> clean. Unknowns go in Open Questions with an assumed default. Does not invent a business the user did not state. Default persistence is PostgreSQL with TypeORM unless an ADR says otherwise.</p>
+      <p>Interview for the business model, tenancy, stage, persistence, and non-goals, then the model questions (at most five a round, three rounds). Writes <code>BUSINESS.md</code>, <code>DOMAIN.md</code>, <code>ARCHITECTURE.md</code>, and <code>nestwise.config.json</code> v2: subdomains, contexts nested at <code>src/&lt;subdomain&gt;/&lt;context&gt;</code>, <code>dependsOn</code>, and <code>"presets": ["ddd", "specs"]</code> on core contexts only. <code>specs</code> does not require <code>ddd</code>. Init does not write spec files. Creates those context folders and leaves <code>npx nestwise check</code> clean. Unknowns go in Open Questions with an assumed default. Does not invent a business the user did not state. Default persistence is PostgreSQL with TypeORM unless an ADR says otherwise.</p>
       <pre><code>/nestwise init</code></pre>
 
       <h3>shape</h3>

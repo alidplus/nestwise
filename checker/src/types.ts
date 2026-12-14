@@ -47,8 +47,16 @@ export interface ContextConfig {
    */
   mayImport?: string[];
   subdomain?: string;
-  /** Preset ids. `ddd` turns on the model rules for this context. */
+  /**
+   * Preset ids. `ddd` turns on the model rules for this context.
+   * `specs` turns on the living-spec rules. The two are independent.
+   */
   presets?: string[];
+  /**
+   * Criterion id prefix, 2 to 5 letters, unique among contexts that use `specs`.
+   * Omitted means the first letters of the context name.
+   */
+  specPrefix?: string;
   aggregates?: { [aggregateName: string]: AggregateConfig };
   dependsOn?: ContextDependency[];
 }
@@ -88,6 +96,16 @@ export interface CheckerConfig {
   };
   /** Path to the glossary, usually DOMAIN.md. `glossary-drift` reads the forbidden-synonym column. */
   glossary?: string;
+  /**
+   * Living specs. Optional. Rules still run from defaults when a context lists `specs`
+   * and the config has `subdomains`. `path` is a folder under each context, or a
+   * project-root pattern containing `{subdomain}` and `{context}`.
+   */
+  specs?: {
+    path?: string;
+    watch?: string[];
+    staleAfterCommits?: number;
+  };
   /**
    * The app registers a global `APP_GUARD`. Per-route `@UseGuards` is then
    * optional; public routes opt out with `@Public()`.

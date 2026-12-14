@@ -1,6 +1,6 @@
 # Model rules
 
-These rules check the model in [model.md](model.md). They run only for a context whose `presets` include `ddd`. `init` writes that preset on contexts in a core subdomain and leaves it off elsewhere unless an ADR turns it on. Layout rules still run for every context. The same text is on the docs site checker page.
+These rules check the model in [model.md](model.md). They run only for a context whose `presets` include `ddd`. `init` writes that preset on contexts in a core subdomain and leaves it off elsewhere unless an ADR turns it on. Layout rules still run for every context. The `specs` preset is separate. It does not turn these rules on, and `ddd` does not turn the spec rules on. The same text is on the docs site checker page.
 
 A config with no `subdomains` key is the pre-layout format. These rules return nothing, the same way the layout rules do. `examples/atelier` has no `subdomains` key, so `check examples/atelier` does not run them. The skip is the missing key, not a path exception for the example.
 

@@ -122,7 +122,7 @@ Follow these defaults unless ARCHITECTURE.md says otherwise:
 
 One skeleton at every stage. Read [layout.md](layout.md). A folder exists only when it has a file. The stage changes how many folders exist, not where a file goes. Do not flatten a context at MVP.
 
-Full DDD effort goes to the core subdomain only. Read [model.md](model.md). `init` turns the `ddd` preset on for contexts in that subdomain and leaves it off for supporting and generic contexts unless an ADR turns it on. Layout rules still apply to every context. The model rules in [model-rules.md](model-rules.md) run only on contexts whose presets include `ddd`.
+Full DDD effort goes to the core subdomain only. Read [model.md](model.md). `init` turns the `ddd` and `specs` presets on for contexts in that subdomain and leaves each off for supporting and generic contexts unless an ADR turns it on. The two presets are independent. Layout rules still apply to every context. The model rules in [model-rules.md](model-rules.md) run only on contexts whose presets include `ddd`. The spec rules in [spec-rules.md](spec-rules.md) run only on contexts whose presets include `specs`.
 
 ### Dependency Rules
 

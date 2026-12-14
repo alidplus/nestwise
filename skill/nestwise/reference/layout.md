@@ -66,6 +66,8 @@ src/
 src/<subdomain>/<context>/
 ├── <context>.module.ts
 ├── public-api.ts                      # the only file another context may import
+├── specs/                             # living specs, markdown only; not counted by folder-size
+│   └── <feature>.md
 ├── domain/                            # no Nest, no TypeORM, no validation library
 │   └── <aggregate>/
 │       ├── <aggregate>.ts
@@ -93,6 +95,8 @@ src/<subdomain>/<context>/
 ```
 
 Supporting contexts use the same skeleton with a thinner domain. A generic context may skip `domain/` when this project decided it only wraps a library.
+
+`specs/` holds one markdown file per feature for a context that uses the `specs` preset. It is not code. `folder-size` does not count it, because the checker does not treat markdown as source. The folder is absent until the first spec exists. A project that edits specs outside the source tree sets `specs.path` to `docs/specs/{subdomain}/{context}` instead. The file format is [spec-format.md](spec-format.md).
 
 `application/queries/` is not CQRS. There is no bus and no second store. A read that does not need the aggregate lives there. A command bus, a query bus, or a separate read model is CQRS and needs an ADR.
 
@@ -144,6 +148,6 @@ Split when a folder is doing too much: about 12 files in one folder (tests not c
 
 `nestwise.config.json` (or the `nestwise` fence) keeps `contexts` and `shared`. Set `contexts.<name>.path` to `src/<subdomain>/<context>`. Put `src/platform` in `shared`. Add `layout.sharedKernel` and `src/shared-kernel` to `shared` only when that folder exists.
 
-Schema v2 also stores `layout`, `subdomains` (`type` is `core`, `supporting`, or `generic`), `contexts.<name>.subdomain`, `presets`, `aggregates`, `dependsOn`, and `glossary`. A context in a core subdomain gets `"presets": ["ddd"]`. Supporting and generic contexts omit it unless an ADR turns it on. `mayImport` still loads. A `dependsOn` entry other than `separate-ways` is also an allowed import.
+Schema v2 also stores `layout`, `subdomains` (`type` is `core`, `supporting`, or `generic`), `contexts.<name>.subdomain`, `presets`, `specPrefix`, `aggregates`, `dependsOn`, `glossary`, and `specs`. A context in a core subdomain gets `"presets": ["ddd", "specs"]` unless this project turns `specs` off. Supporting and generic contexts omit both unless an ADR turns one on. `specs` does not require `ddd`. `mayImport` still loads. A `dependsOn` entry other than `separate-ways` is also an allowed import.
 
-When `subdomains` is present, the checker runs the layout rules in [layout-rules.md](layout-rules.md) for every context, with or without the `ddd` preset. A config with no `subdomains` key is the pre-layout format: those rules are skipped and `check` prints an info note that is not a finding. An empty `subdomains` object opts in. `examples/atelier` has no `subdomains` key, so it stays on the pre-layout format until that example is rebuilt. The model rules in [model-rules.md](model-rules.md) run only when a context's `presets` include `ddd`. They read aggregate cards, the glossary, and which layer a relationship may use.
+When `subdomains` is present, the checker runs the layout rules in [layout-rules.md](layout-rules.md) for every context, with or without the `ddd` preset. A config with no `subdomains` key is the pre-layout format: those rules are skipped and `check` prints an info note that is not a finding. An empty `subdomains` object opts in. `examples/atelier` has no `subdomains` key, so it stays on the pre-layout format until that example is rebuilt. The model rules in [model-rules.md](model-rules.md) run only when a context's `presets` include `ddd`. They read aggregate cards, the glossary, and which layer a relationship may use. The spec rules in [spec-rules.md](spec-rules.md) run only when a context's `presets` include `specs`. They read that context's spec markdown. They stay silent when the preset is off or `subdomains` is absent.

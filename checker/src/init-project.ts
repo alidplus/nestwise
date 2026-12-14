@@ -1,9 +1,13 @@
 import type { CheckerConfig, ContextDependency, ContextRelationship, SubdomainType } from './types.js';
+import { defaultSpecPrefix } from './spec/prefix.js';
 
-/** The only preset id. It turns the model rules on for that context. */
+/** Turns the model rules on for that context. */
 export const DDD_PRESET = 'ddd';
 
-const KNOWN_PRESETS = new Set<string>([DDD_PRESET]);
+/** Turns the living-spec rules on for that context. Independent of `ddd`. */
+export const SPECS_PRESET = 'specs';
+
+const KNOWN_PRESETS = new Set<string>([DDD_PRESET, SPECS_PRESET]);
 
 const RELATIONSHIPS = new Set<ContextRelationship>([
   'customer-supplier',
@@ -61,12 +65,17 @@ function className(segmentName: string): string {
     .join('');
 }
 
-/** Core contexts get `ddd`. Others get it only when `extra` already lists it. */
+/**
+ * Core contexts get `ddd` and `specs`.
+ * A supporting or generic context gets a preset only when `extra` already lists it.
+ * `specs` does not imply `ddd`.
+ */
 export function presetsFor(type: SubdomainType, extra: string[] | undefined): string[] | undefined {
   const listed = extra ?? [];
-  if (type === 'core') return [DDD_PRESET];
-  if (listed.includes(DDD_PRESET)) return [DDD_PRESET];
-  return undefined;
+  const presets: string[] = [];
+  if (type === 'core' || listed.includes(DDD_PRESET)) presets.push(DDD_PRESET);
+  if (type === 'core' || listed.includes(SPECS_PRESET)) presets.push(SPECS_PRESET);
+  return presets.length > 0 ? presets : undefined;
 }
 
 export function contextUsesPreset(config: CheckerConfig, contextName: string, preset: string): boolean {
@@ -75,7 +84,7 @@ export function contextUsesPreset(config: CheckerConfig, contextName: string, pr
 
 /**
  * Config schema v2 for a project init has just classified.
- * Context paths are `src/<subdomain>/<context>`. Core contexts turn on `ddd`.
+ * Context paths are `src/<subdomain>/<context>`. Core contexts turn on `ddd` and `specs`.
  */
 export function buildInitConfig(input: InitProjectInput): CheckerConfig {
   const subdomains: NonNullable<CheckerConfig['subdomains']> = {};
@@ -88,6 +97,7 @@ export function buildInitConfig(input: InitProjectInput): CheckerConfig {
   }
 
   const contexts: NonNullable<CheckerConfig['contexts']> = {};
+  const takenPrefixes = new Set<string>();
   for (const context of input.contexts) {
     const name = segment(context.name, 'context');
     const subdomainName = segment(context.subdomain, 'context subdomain');
@@ -99,14 +109,18 @@ export function buildInitConfig(input: InitProjectInput): CheckerConfig {
       }
     }
     const presets = presetsFor(subdomain.type, context.presets);
+    const specPrefix = presets?.includes(SPECS_PRESET) ? defaultSpecPrefix(name, takenPrefixes) : undefined;
+    if (specPrefix) takenPrefixes.add(specPrefix);
     contexts[name] = {
       subdomain: subdomainName,
       path: `${subdomain.path}/${name}`,
       ...(presets ? { presets } : {}),
+      ...(specPrefix ? { specPrefix } : {}),
       ...(context.dependsOn && context.dependsOn.length > 0 ? { dependsOn: context.dependsOn } : {}),
     };
   }
 
+  const usesSpecs = Object.values(contexts).some((ctx) => ctx.presets?.includes(SPECS_PRESET));
   return {
     layout: {
       platform: 'src/platform',
@@ -117,19 +131,34 @@ export function buildInitConfig(input: InitProjectInput): CheckerConfig {
     subdomains,
     contexts,
     glossary: 'DOMAIN.md',
+    ...(usesSpecs
+      ? {
+          specs: {
+            path: 'specs',
+            watch: ['domain', 'application', 'presentation'],
+            staleAfterCommits: 5,
+          },
+        }
+      : {}),
     globalAuthGuard: false,
     disabledRules: [],
     ignores: [],
   };
 }
 
-/** Known preset ids, and `ddd` present on every core context. */
+/**
+ * Known preset ids, and `ddd` present on every core context.
+ * `specs` is a known preset and stays optional, including on a core context.
+ */
 export function validatePresets(config: CheckerConfig): PresetIssue[] {
   const issues: PresetIssue[] = [];
   for (const [name, ctx] of Object.entries(config.contexts ?? {})) {
     for (const preset of ctx.presets ?? []) {
       if (!KNOWN_PRESETS.has(preset)) {
-        issues.push({ context: name, message: `Unknown preset "${preset}". The only preset is "${DDD_PRESET}".` });
+        issues.push({
+          context: name,
+          message: `Unknown preset "${preset}". Known presets are "${DDD_PRESET}" and "${SPECS_PRESET}".`,
+        });
       }
     }
     const subdomain = ctx.subdomain ? config.subdomains?.[ctx.subdomain] : undefined;
